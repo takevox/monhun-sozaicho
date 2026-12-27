@@ -160,13 +160,13 @@ function recipe(){
   const par=r?.p||(!r&&d.p)||null;let chain=[],p=d.p,g=0;while(p&&g++<30){chain.unshift(p);p=I[p].p}
   const ks=[...new Set(use.map(u=>I[u].k))],ul=use.filter(u=>!useK||I[u].k==useK);
   $('#recipe').innerHTML=`<svg id="wire" aria-hidden="true"></svg>
-  <div class="top"><h3>${par?'派生元と必要素材':r?'必要素材':'レシピなし'}</h3><div class="nodes" id="up">${par?node(par,'<small>派生元</small>','par'):''}${r?r.m.map(m=>node(m[0],` <b>×${m[1]}</b>`)).join(''):''}</div></div>
+  ${par?`<div class="top"><h3>派生元</h3><div class="nodes" id="up">${node(par,'','par')}</div></div>`:''}
   <article class="card" id="card"><header>${icon(d)}<h2>${esc(d.n)}</h2>${fbtn(d)}${tbtn(d)}</header>
   <dl class="spec"><div><dt>種類</dt><dd>${esc(d.k)}</dd></div><div><dt>レア度</dt><dd>${d.r||'—'}</dd></div><div><dt>ランク</dt><dd${d.mr?' class="gr"':''}>${RKC(d)}</dd></div></dl>
   ${d.u?`<p class="unl"><span>解放条件</span><b>${cond(d.u)}</b></p>`:''}${limRow(d)}${whyRow(d)}${d.cat||d.x?`<p class="unl"><span>補足</span>${[d.cat,d.x&&'日本語名未収録'].filter(Boolean).map(esc).join('・')}</p>`:''}
   ${vers(d).length>1?`<div class="ver"><span id="verl">性能の違い</span><div class="seg" role="group" aria-labelledby="verl">${vers(d).map(x=>`<button data-go="${x.id}" aria-pressed="${x==d}">${verName(x,vers(d))}</button>`).join('')}</div></div>`:''}
   ${R.length>1?`<div class="seg" role="group" aria-label="レシピの切り替え">${R.map((x,i)=>`<button data-rec="${i}" aria-pressed="${i==rec}">${x.t}${R.filter(y=>y.t==x.t).length>1?' '+(i+1):''}</button>`).join('')}</div>`:''}
-  ${r?`${r.p?`<section class="need"><h4>派生元の装備</h4>${need(r.p,'1')}</section>`:''}<section class="need"><h4>${r.t}に必要な素材一覧<span>${r.m.length}種${r.y>1?`・${r.y}個できる`:''}</span></h4>${r.m.map(m=>need(...m)).join('')}${r.c?pts(r.c):''}</section>`
+  ${r?`<section class="need"><h4>${r.t}に必要な素材一覧<span>${r.m.length}種${r.y>1?`・${r.y}個できる`:''}</span></h4>${r.m.map(m=>need(...m)).join('')}${r.c?pts(r.c):''}</section>`
     :`<p>${esc(noRecipe(d))}</p>`}
   <div class="act">${d.g!='e'&&haveSrc(d.id)?`<button data-tab="${haveSrc(d.id)}">入手先を見る</button>`:''}${use.length?`<button data-mat="${d.id}">一覧をこの素材で絞り込む</button>`:''}${SRC[d.id]?.l?`<button data-gather="${d.id}">採集マップを見る</button>`:''}${cur.g!='e'&&!SRC[d.id]?.l&&subjects().length?'<button data-m="map">入手先のマップを見る</button>':''}</div></article>
   ${kids.length?`<div class="below"><h3>派生先</h3><div class="nodes" id="down">${kids.map(k=>node(k)).join('')}</div></div>`:''}
