@@ -35,9 +35,43 @@
 - [Kaisei Tokumin](https://fonts.google.com/specimen/Kaisei+Tokumin) (SIL Open Font License 1.1)
 - [Zen Kaku Gothic New](https://fonts.google.com/specimen/Zen+Kaku+Gothic+New) (SIL Open Font License 1.1)
 
-## 4. 画面のコード、アイコン、模式マップ、独自の要約
+## 4. 独自に作った部分(MIT License)
 
-`index.html`、`app.css`、`app.js`、変換スクリプトなど、制作者が独自に作った部分には、利用を許諾するライセンスをまだ定めていません。
+次のものは、下のMIT Licenseで提供します。自由に利用、改変、再配布できます。その際は、著作権表示とこの許諾文を残してください。
+
+- 画面とコード: `index.html`、`app.css`、`app.js`(アイコンと模式マップを含む)
+- 変換スクリプト: `*.py`
+- 独自の要約と文書: `reviews/`、各フォルダーの `reviews.json`、`DESIGN.md`
+
+次のものは、このMIT Licenseの対象外です。
+
+- `data/` にあるそのほかのファイル: 「1. データ」のライセンスに従います。`data/wilds/` は、加えた分類や要約も含めてGPL-3.0です。
+- `names_ja.json`、`quest_conditions.json`: ゲーム内の名称と、カプコン公式ページで確認した受注条件です。制作者の著作物ではありません。
+- 参考にしたページ、フォント、ゲームの名称と内容: それぞれの権利者に権利があります。
+
+```
+MIT License
+
+Copyright (c) 2026 takevox
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## 5. ゲームの権利
 
