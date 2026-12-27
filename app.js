@@ -11,7 +11,7 @@ const IC={'大剣':'M5 19l3-3M7 14l3 3M8 15L17 3l4 0 0 4L10 17','太刀':'M3 21l
 const icon=d=>`<span class="ic" style="--c:${d.g=='e'&&!d.c?RC[d.r]||RC[0]:CC[d.c]||RC[d.r]||RC[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[d.k]||'M12 3l9 9-9 9-9-9z'}"/></svg></span>`;
 let D,I={},SRC={},SK,MO,QU,FI,USE={},KID={},shown=[],cur=null,rec=0,useK='',useN=40,tab='perf',rank='';
 let mp={f:0,ctx:null,area:0,fl:''};
-const F={q:'',qn:true,qm:false,g:'',kind:'',rare:'',lim:'',dlc:'',mats:[],skill:'',elem:'',sort:'id',desc:false};
+const F={q:'',qn:true,qm:false,g:'',kind:'',rare:'',lim:'',dlc:'',mats:[],skill:'',elem:'',js:'',sort:'id',desc:false};
 let myFl={};try{myFl=JSON.parse(localStorage.getItem('mhw-floors')||'{}')}catch{}
 /* 追跡リスト: 作品ごとに別々に保存する。GAME を切り替えると別のリストになり、混ざらない */
 // cfg: mr=最上位ランクの短い呼び名, rk=ランク表示, first=最初に開く項目
@@ -122,7 +122,7 @@ let MQ=new Map; // 必要素材の名前で見つかった項目 → 当ては�
 function filter(){
   const q=norm(F.q);MQ=new Map;if(q&&F.qm)for(const i in USE)if(I[i].z.includes(q))USE[i].forEach(u=>MQ.has(u)||MQ.set(u,i));
   shown=D.filter(d=>(!F.g||inG(d))&&inK(d)&&(!F.rare||(F.rare=='G'?d.mr:F.rare=='U'?d.u:d.r==F.rare))&&(!F.lim||inL(d,F.lim))&&(!F.dlc||inD(d,F.dlc))&&(!q||F.qn&&d.z.includes(q)||MQ.has(d.id))
-    &&F.mats.every(m=>d.R?.some(r=>r.m.some(x=>x[0]==m)))&&(F.skill===''||d.sk?.some(s=>s[0]==F.skill)||d.bo?.s.some(s=>s[0]==F.skill))&&(!F.elem||(F.elem=='無'?d.at&&!d.el:d.el?.some(e=>e[0]==F.elem))));
+    &&F.mats.every(m=>d.R?.some(r=>r.m.some(x=>x[0]==m)))&&(F.skill===''||d.sk?.some(s=>s[0]==F.skill)||d.bo?.s.some(s=>s[0]==F.skill))&&(!F.elem||(F.elem=='無'?d.at&&!d.el:d.el?.some(e=>e[0]==F.elem)))&&(!F.js||fits(d,...F.js.split('|'))));
   const s=F.desc?-1:1;
   if(F.sort=='name')shown.sort((a,b)=>s*a.n.localeCompare(b.n,LANG));
   else if(F.sort!='id'){const v=new Map(shown.map(d=>[d,stat(d)]));shown.sort((a,b)=>{const x=v.get(a),y=v.get(b);return(x==null)-(y==null)||(x==null?0:s*(x-y))||a.i-b.i})} // 値のない項目は消さず、いつも末尾に置く
@@ -135,10 +135,10 @@ const side=d=>!['id','name','rare'].includes(F.sort)&&stat(d)==null?'—':F.sort
 // 効いている条件を1つずつ外せる札にする。並び替えは条件ではないので含めない
 function chips(){
   const t=(i,l)=>F[i]!==''&&F[i]!=null?[[i,l,i=='lim'?LIM[F.lim]():i=='dlc'?F.dlc=='E'?EXP[GAME]:pl(F.dlc):$('#'+i).selectedOptions[0]?.text||F[i]]]:[];
-  const L=[...(F.g=='s'?[['g','','お気に入りだけ']]:F.g?[['g','分類',{m:'素材',i:'アイテム',e:'装備',t:'追跡中'}[F.g]]]:[]),...(F.q?[['q',[F.qn&&'名前',F.qm&&'必要素材'].filter(Boolean).join('・'),F.q]]:[]),...(F.kind?[['kind','種類',kindName(F.kind)+(F.kind[0]=='*'?'すべて':'')]]:[]),...t('rare','レア度'),...t('lim','入手条件'),...t('dlc','収録DLC'),...F.mats.map(m=>['m:'+m,'必要素材',I[m].n]),...t('skill','スキル'),...t('elem','属性')];
+  const L=[...(F.g=='s'?[['g','','お気に入りだけ']]:F.g?[['g','分類',{m:'素材',i:'アイテム',e:'装備',t:'追跡中'}[F.g]]]:[]),...(F.q?[['q',[F.qn&&'名前',F.qm&&'必要素材'].filter(Boolean).join('・'),F.q]]:[]),...(F.kind?[['kind','種類',kindName(F.kind)+(F.kind[0]=='*'?'すべて':'')]]:[]),...t('rare','レア度'),...t('lim','入手条件'),...t('dlc','収録DLC'),...F.mats.map(m=>['m:'+m,'必要素材',I[m].n]),...t('skill','スキル'),...t('elem','属性'),...(F.js?[['js','装飾品',`${F.js.split('|')[1].replace('スロット用','スロットの')}【${F.js[0]}】以下`]]:[])];
   $('#chips').innerHTML='<h2>現在の条件</h2>'+(L.length?'':'<span class="no-c">なし(すべて表示)</span>')+L.map(([k,l,v])=>`<button data-rm="${esc(k)}" aria-label="${esc((l?l+': ':'')+v)}の条件を外す">${l?`<span>${l}:</span>`:''}${esc(v)} <b aria-hidden="true">×</b></button>`).join('')+(L.length>1?'<button id="clear">すべて解除</button>':'');
 }
-const noCond=()=>{Object.assign(F,{q:'',kind:'',rare:'',lim:'',dlc:'',mats:[],skill:'',elem:'',g:''})};
+const noCond=()=>{Object.assign(F,{q:'',kind:'',rare:'',lim:'',dlc:'',mats:[],skill:'',elem:'',js:'',g:''})};
 const DIR={id:['図鑑順','逆順'],get name(){return LANG=='en'?['A→Z','Z→A']:['あ→ん','ん→あ']}};
 function rows(){
   const b=$('#rows'),a=Math.max(0,(b.scrollTop/52|0)-4),n=(b.clientHeight/52|0)+10;
@@ -208,31 +208,39 @@ const tiles=a=>`<dl class="tiles">${a.filter(x=>x).map(([t,v])=>`<div><dt>${t}</
 const pc=(t,b)=>b?`<section class="pc"><h3>${t}</h3><div>${b}</div></section>`:'';
 const sec=(t,b)=>`<section class="fsec"><h3 class="fh">${t}</h3>${b}</section>`;
 const fc=(t,x,b,act='')=>`<article class="pc">${t?`<h4>${t}${x?`<span>${x}</span>`:''}</h4>`:''}<div>${b}</div>${act?`<div class="pa">${act}</div>`:''}</article>`;
-const slot=a=>a?.length?a.map(x=>`【${x}】`).join(''):'なし';
+// スロット=装飾品を付けられる穴。【】の数字は穴の大きさで、同じ数字以下の装飾品が入る。jは装飾品側の用途(武器用など)
+const fits=(d,n,j)=>d.js<=n&&(d.jk||'')==j;
+const slotCard=(t,a,j)=>{if(!a?.length)return pc(t,'<p>なし。装飾品は付けられません。</p>');const m=new Map;a.forEach(x=>m.set(x,(m.get(x)||0)+1));const x=Math.max(...a),n=D.some(d=>fits(d,x,j));
+  return fc(t,`${a.length}個`,`<ul class="slt">${[...m].map(([v,c])=>`<li><b>【${v}】</b><span>${v>1?`【${v}】以下`:'【1】'}の装飾品を付けられます</span>${c>1?`<em>×${c}</em>`:''}</li>`).join('')}</ul><p class="mut">装飾品を付けて、スキル${j=='百竜スロット用'?'や効果':''}を足すための穴です。1つの穴に1個付けられます。</p>`,n?`<button data-js="${x}|${j}">付けられる装飾品を探す</button>`:'')};
+const slots=d=>slotCard('装飾品スロット',d.sl,GAME=='wilds'?d.at?'武器用':'防具用':'')+(d.ex?.['百竜スロット']?slotCard('百竜スロット',d.ex['百竜スロット'].match(/\d/g).map(Number),'百竜スロット用'):'');
 function sharp(s){
   const v=s.slice(0,7),full=v.reduce((a,b)=>a+b,0);const cut=n=>{const o=[...v];for(let i=6;i>=0&&n>0;i--){const t=Math.min(o[i],n);o[i]-=t;n-=t}return o};
-  const bar=o=>`<div class="sharp" role="img" aria-label="${o.map((x,i)=>x?SHN[i]+x:'').filter(Boolean).join(' ')}">${o.map((x,i)=>`<i style="width:${x/4}%;background:${SHC[i]}"></i>`).join('')}</div>`;
-  const last=o=>{const i=o.findLastIndex(x=>x);return i<0?'':`${SHN[i]} ${o[i]}`};
-  return s[7]?`${bar(v)}<p class="mut">最大 ${last(v)}。匠の効果はありません。</p>`:`<span class="mut">通常(${last(cut(50))})</span>${bar(cut(50))}<span class="mut">匠Lv5(${last(v)})</span>${bar(v)}`;
+  const bar=o=>`<div class="sharp" aria-hidden="true">${o.map((x,i)=>x?`<i style="width:${x/4}%;background:${SHC[i]}"></i>`:'').join('')}</div>`;
+  const R=s[7]?[['通常',v]]:[['通常',cut(50)],['匠Lv5',v]],C=SHN.map((_,i)=>i).filter(i=>v[i]),last=o=>{const i=o.findLastIndex(x=>x);return i<0?'なし':`${SHN[i]} ${o[i]}`};
+  const top=Math.max(...D.map(d=>d.sh?d.sh.slice(0,7).findLastIndex(x=>x):0));
+  return R.map(([t,o])=>`<p class="shl"><span>${t}</span><span>一番よい色 <b>${last(o)}</b></span></p>${bar(o)}`).join('')
+  +`<table class="gt sht"><thead><tr><th>色の長さ</th>${C.map(i=>`<th><i style="background:${SHC[i]}"></i>${SHN[i]}</th>`).join('')}</tr></thead><tbody>${R.map(([t,o])=>`<tr><th>${t}</th>${C.map(i=>`<td>${o[i]||'<span class="mut">–</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+  +`<p class="mut">${SHN.slice(0,top+1).join('→')}の順に、よく斬れます。攻撃を当てるとよい色から減り、砥石で研ぐと戻ります。${s[7]?'この武器には、スキル「匠」の効果がありません。':'「匠Lv5」は、スキル「匠」で伸ばした時の長さです。'}</p>`;
 }
 const sgn=n=>(n>0?'+':'')+n;
 function perf(d){
-  let h='';const ex=Object.entries(d.ex||{}).map(([a,b])=>[esc(a),esc(b)]),z=n=>n?n.toLocaleString()+' z':null;
+  let h='';const ex=Object.entries(d.ex||{}).filter(x=>x[0]!='百竜スロット').map(([a,b])=>[esc(a),esc(b)]),z=n=>n?n.toLocaleString()+' z':null;
   if(d.at){
     h=tiles([d.at!=d.rw&&['攻撃力<br>(表示値)',d.at],['基礎<br>攻撃力',d.rw],['会心率',sgn(d.af)+'%']])
-    +pc('属性とスロット',kv([['属性',d.el?d.el.map(e=>esc(e.join(' '))).join('、')+(d.eh?'(要・属性解放)':''):'なし'],['龍封力',d.es],['スロット',slot(d.sl)],['防御ボーナス',d.df?'+'+d.df:null]]))
+    +pc('属性など',kv([['属性',d.el?d.el.map(e=>esc(e.join(' '))).join('、')+(d.eh?'(要・属性解放)':''):'なし'],['龍封力',d.es],['防御ボーナス',d.df?'+'+d.df:null]]))
+    +slots(d)
     +(d.sh?pc('斬れ味',sharp(d.sh)):'')
     +pc(d.k+'の特徴',kv([...ex,['装着できるビン',d.co?.join('、')]]));
     if(d.ml)h+=pc('吹ける旋律',`<ul class="ml">${d.ml.map(m=>`<li>${esc(m[0])}</li>`).join('')}</ul>`);
-    if(d.am)h+=pc('使える弾',`<table class="gt"><thead><tr><th>弾</th><th class="num">装填</th>${(G.ammo=GAME=='mhw'?['反動','リロード']:GAME=='rise'?['移動撃ち','移動装填']:[]).map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${d.am.map(a=>`<tr><td>${esc(a[0])}${a[2]?` <span class="tag">${a[2]}</span>`:''}</td><td class="num">${a[1]}</td>${G.ammo.map((_,i)=>`<td>${esc(a[i+3]||'-')}</td>`).join('')}</tr>`).join('')}</tbody></table>`)}
+    if(d.am)h+=pc('使える弾',`<table class="gt"><thead><tr><th>弾</th><th class="num">装填</th>${(G.ammo=GAME=='mhw'?['反動','リロード']:GAME=='rise'?['移動撃ち','移動装填']:[]).map(x=>`<th class="c">${x}</th>`).join('')}</tr></thead><tbody>${d.am.map(a=>`<tr><td>${esc(a[0])}${a[2]?` <span class="tag">${a[2]}</span>`:''}</td><td class="num">${a[1]}</td>${G.ammo.map((_,i)=>`<td class="c">${esc(a[i+3]||'-')}</td>`).join('')}</tr>`).join('')}</tbody></table>`)}
   else if(d.d){
     h=tiles([['防御力<br>(初期)',d.d[0]],d.d[1]&&['防御力<br>(最大)',d.d[1]],d.d[2]&&['防御力<br>(限界突破後)',d.d[2]]])
     +pc('属性耐性',`<table class="gt rs"><thead><tr>${EL.map(e=>`<th>${e}</th>`).join('')}</tr></thead><tbody><tr>${d.rs.map(n=>`<td>${sgn(n)}</td>`).join('')}</tr></tbody></table>`)
-    +pc('スロットとシリーズ',kv([['スロット',slot(d.sl)],['シリーズ',d.st?esc(pl(d.st[0])):null],['ランク',d.st?RK[d.st[1]]:null],['制限',d.gd]]));
+    +slots(d)+pc('シリーズ',kv([['シリーズ',d.st?esc(pl(d.st[0])):null],['ランク',d.st?RK[d.st[1]]:null],['制限',d.gd]]));
     const se=[...new Set((d.sp||[]).map(cn))].filter(x=>x!=d.gk);if(se.length)h+=pc('同じシリーズの防具','<p>'+se.map(link).join('、')+'</p>')}
   else if(d.ks)h=tiles([['パワー',d.ks[2]],['スピード',d.ks[3]],['回復',d.ks[4]]])+pc('猟虫の特徴',kv([['攻撃の種類',esc(d.ks[0])],['粉塵の効果',esc(d.ks[1])]]));
-  else if(d.tl)h=tiles([['効果時間',d.tl[0]+'秒'],['再使用まで',d.tl[1]+'秒']])+pc('スロット',kv([['スロット',slot(d.sl)]]));
-  else if(d.g=='e')h=pc('基本の情報',kv([['レア度',d.r],['スロットサイズ',d.js],['付けられる場所',d.jk],...ex,['スキル',d.sk?.map(s=>`${esc(SK[s[0]].n)} Lv${s[1]}`).join('、')]]));
+  else if(d.tl)h=tiles([['効果時間',d.tl[0]+'秒'],['再使用まで',d.tl[1]+'秒']])+slots(d);
+  else if(d.g=='e')h=pc('基本の情報',kv([['レア度',d.r],['付けられるスロット',d.js?`【${d.js}】${d.js<(GAME=='wilds'||d.jk?3:4)?'以上':''}`:null],['付けられる場所',d.jk],...ex,['スキル',d.sk?.map(s=>`${esc(SK[s[0]].n)} Lv${s[1]}`).join('、')]]));
   else h=pc('基本の情報',kv([['種類',esc(d.k)],['レア度',d.r],['所持できる数',d.carry]]))+pc('お金とポイント',kv([['買値',z(d.buy)],['売値',z(d.sell)],['調査ポイント',d.pt],['素材ポイント',d.cw?d.cw[0].map(esc).join('、')+' '+d.cw[1]+'pt':null]]));
   if(d.u)h+=pc('解放条件 '+cond(d.u),`<p>${d.g=='e'?'必要素材か派生元に、このランクで受注できるイベントなどのクエストでしか手に入らない素材があります。':'この条件で受注できるイベントなどのクエストの報酬です。'}素材の入手先とCapcom公式のクエスト条件から求めた目安です。</p>`);
   return h+`<p class="mut">${LANG=='en'?'日本語名: '+esc(d.j):'英語名: '+esc(d.e)}</p>`;
@@ -516,12 +524,13 @@ document.addEventListener('click',e=>{
   else if('ev'in s){noEv=!noEv;track()}
   else if('tq'in s){tq+=10;track()}
   else if(s.go){go(s.go);view('mid')}
-  else if('g'in s){F.g=s.g;F.kind='';if(s.g=='m'||s.g=='i'){F.skill='';F.elem=''}refresh()}
+  else if('g'in s){F.g=s.g;F.kind='';if(s.g=='m'||s.g=='i'){F.skill='';F.elem='';F.js=''}refresh()}
   else if(s.rm){const k=s.rm;if(k.startsWith('m:'))F.mats=F.mats.filter(m=>m!=k.slice(2));else F[k]='';refresh();($('#chips button')||$('#flt summary')).focus()}
   else if(s.mat){if(!F.mats.includes(s.mat))F.mats.push(s.mat);F.g='';F.kind='';F.q='';refresh();view('list')}
   else if(b.id=='qn'||b.id=='qm'){const o=b.id=='qn'?'qm':'qn';F[b.id]=!F[b.id];if(!F[b.id])F[o]=true;refresh()} // 両方OFFだと何も探せないので、もう一方をONにする
-  else if(s.sk){Object.assign(F,{q:'',g:'e',kind:'',rare:'',lim:'',dlc:'',mats:[],skill:s.sk,elem:''});refresh();view('list')}
-  else if(s.el){Object.assign(F,{q:'',g:'e',kind:'',rare:'',lim:'',dlc:'',mats:[],skill:'',elem:s.el});refresh();view('list')}
+  else if(s.sk){Object.assign(F,{q:'',g:'e',kind:'',rare:'',lim:'',dlc:'',mats:[],skill:s.sk,elem:'',js:''});refresh();view('list')}
+  else if(s.el){Object.assign(F,{q:'',g:'e',kind:'',rare:'',lim:'',dlc:'',mats:[],skill:'',elem:s.el,js:''});refresh();view('list')}
+  else if(s.js){Object.assign(F,{q:'',g:'e',kind:'装飾品',rare:'',lim:'',dlc:'',mats:[],skill:'',elem:'',js:s.js});refresh();view('list')}
   else if(s.rec){rec=+s.rec;recipe();info()}
   else if('uk'in s){useK=s.uk;useN=40;recipe()}
   else if('more'in s){useN+=80;recipe()}
@@ -537,7 +546,7 @@ document.addEventListener('click',e=>{
   else if(s.m){const x=s.m=='map'&&(!mp.ctx||mp.ctx.kind=='track')&&subjects()[0];x?openMap(x.f()):mode(s.m)}
   else if(s.tk){tk=s.tk;tree();$(`[data-tk=${s.tk}]`)?.focus()}
   else if('tz'in s){tz=!!s.tz;tree();$(`[data-tz="${s.tz}"]`)?.focus()}
-  else if(s.tg){Object.assign(F,{q:'',g:'',kind:s.tg,rare:'',lim:'',dlc:'',mats:[s.of],skill:'',elem:''});refresh();view('list')}
+  else if(s.tg){Object.assign(F,{q:'',g:'',kind:s.tg,rare:'',lim:'',dlc:'',mats:[s.of],skill:'',elem:'',js:''});refresh();view('list')}
   else if(s.game){$('#games').hidePopover();if(s.game!=GAME)load(s.game)}
   else if(s.v)view($('main').dataset.view==s.v?'mid':s.v);
   else if(s.cx){const c=$('#crumb');c.dataset.all=1;crumb();$('#crumb li:nth-child(3) button')?.focus({preventScroll:true})}
