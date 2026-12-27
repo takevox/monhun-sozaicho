@@ -24,8 +24,8 @@
 
 - クエストの受注条件: Capcom公式 イベントクエスト [マスターランク](https://game.capcom.com/world/ja/schedule-master.html)、[下位・上位](https://game.capcom.com/world/ja/schedule.html)
 - マップの階層(ワールド): GameWith [古代樹の森](https://gamewith.net/monsterhunterworld-iceborne/article/show/10954)、[大蟻塚の荒地](https://gamewith.net/monsterhunterworld-iceborne/article/show/10956)、[龍結晶の地](https://gamewith.net/monsterhunterworld-iceborne/article/show/11085)、[渡りの凍て地](https://gamewith.net/monsterhunterworld-iceborne/article/show/10949)、[GamesTunnel](https://www.gamestunnel.com/377/monster-hunter-world-map/)
-- 日本語名の確認(ワールド): [モンハンワールド攻略レシピ](http://mhwg.org/)、ゲームエイト [ミラボレアス武器一覧](https://game8.jp/mhw/353132)、[全アイテム一覧](https://game8.jp/mhw/172989)、アルテマ [ミラボレアス武器一覧](https://altema.jp/mhw/monsterbuki/99)、[マップ一覧](https://altema.jp/mhw/mapitiran)
-- DLC・イベント限定の判別: ゲームエイト [ワイルズのイベントクエスト](https://game8.jp/mhwilds/674407)、[ワイルズの早期購入特典](https://game8.jp/mhwilds/672122)、[ワールドのイベントクエスト](https://game8.jp/mhw/199907)、ゲームペディア [ワイルズのDLC](https://gamepedia.jp/mh-wilds/archives/1438)、[サンブレイクのイベントクエスト](https://gamepedia.jp/mh-rise/archives/23026)、VOLX [ワールドの予約特典](https://volx.jp/mhw-yoyakutokuten-uketori)
+- 日本語名の確認(ワールド): [モンハンワールド攻略レシピ](http://mhwg.org/)、アルテマ [ミラボレアス武器一覧](https://altema.jp/mhw/monsterbuki/99)、[マップ一覧](https://altema.jp/mhw/mapitiran)
+- DLC・イベント限定の判別: Capcom公式 [ワイルズのイベントクエスト](https://info.monsterhunter.com/wilds/event-quest/ja/schedule)、[ワイルズのUSJコラボ](https://www.monsterhunter.com/wilds/en-us/topics/collabo-usj/)、[ファミ通](https://www.famitsu.com/article/202511/58869)、[4Gamer](https://www.4gamer.net/games/759/G075952/20260114007/)、ゲームペディア [ワイルズのDLCと特典](https://gamepedia.jp/mh-wilds/archives/1438)、[ワイルズの素材](https://gamepedia.jp/mh-wilds/items)、[サンブレイクのイベントクエスト](https://gamepedia.jp/mh-rise/archives/23026)、モンハンワールド攻略レシピ [イベントのアイテム](http://mhwg.org/data/3420.html)、VOLX [ワールドの予約特典](https://volx.jp/mhw-yoyakutokuten-uketori)
 - 評価: ゲームエイト [ワイルズ](https://game8.jp/mhwilds)、[ライズ・サンブレイク](https://game8.jp/mhrise)、[ワールド・アイスボーン](https://game8.jp/mhw)、ゲームペディア [ライズ最強武器ランキング](https://gamepedia.jp/mh-rise/archives/12997)。記事へのリンクだけを載せ、内容の転載や要約はしていません。
 
 ## 3. フォント
