@@ -202,40 +202,53 @@ function wire(){
 }
 
 /* 情報 */
-const kv=a=>`<table><tbody>${a.filter(x=>x[1]!=null&&x[1]!=='').map(x=>`<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join('')}</tbody></table>`;
+const kv=a=>(a=a.filter(x=>x[1]!=null&&x[1]!=='')).length?`<table><tbody>${a.map(x=>`<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join('')}</tbody></table>`:'';
+// 性能と効果のカード(エルデンリング版と同じ形)。tiles=見出しと大きな数値の組、pc=見出しと中身、sec=見出しの線、fc=名前・中身・下の操作
+const tiles=a=>`<dl class="tiles">${a.filter(x=>x).map(([t,v])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+const pc=(t,b)=>b?`<section class="pc"><h3>${t}</h3><div>${b}</div></section>`:'';
+const sec=(t,b)=>`<section class="fsec"><h3 class="fh">${t}</h3>${b}</section>`;
+const fc=(t,x,b,act='')=>`<article class="pc">${t?`<h4>${t}${x?`<span>${x}</span>`:''}</h4>`:''}<div>${b}</div>${act?`<div class="pa">${act}</div>`:''}</article>`;
 const slot=a=>a?.length?a.map(x=>`【${x}】`).join(''):'なし';
 function sharp(s){
   const v=s.slice(0,7),full=v.reduce((a,b)=>a+b,0);const cut=n=>{const o=[...v];for(let i=6;i>=0&&n>0;i--){const t=Math.min(o[i],n);o[i]-=t;n-=t}return o};
   const bar=o=>`<div class="sharp" role="img" aria-label="${o.map((x,i)=>x?SHN[i]+x:'').filter(Boolean).join(' ')}">${o.map((x,i)=>`<i style="width:${x/4}%;background:${SHC[i]}"></i>`).join('')}</div>`;
   const last=o=>{const i=o.findLastIndex(x=>x);return i<0?'':`${SHN[i]} ${o[i]}`};
-  return s[7]?`<h3>斬れ味</h3>${bar(v)}<p class="mut">最大 ${last(v)}。匠の効果はありません。</p>`:`<h3>斬れ味</h3><span class="mut">通常(${last(cut(50))})</span>${bar(cut(50))}<span class="mut">匠Lv5(${last(v)})</span>${bar(v)}`;
+  return s[7]?`${bar(v)}<p class="mut">最大 ${last(v)}。匠の効果はありません。</p>`:`<span class="mut">通常(${last(cut(50))})</span>${bar(cut(50))}<span class="mut">匠Lv5(${last(v)})</span>${bar(v)}`;
 }
+const sgn=n=>(n>0?'+':'')+n;
 function perf(d){
-  let h='';
-  if(d.at){h+=`<div class="big">${d.at==d.rw?'':`<div><b>${d.at}</b>攻撃力(表示値)</div>`}<div><b>${d.rw}</b>基礎攻撃力</div><div><b>${d.af>0?'+':''}${d.af}%</b>会心率</div></div>`+kv([['属性',d.el?d.el.map(e=>esc(e.join(' '))).join('、')+(d.eh?'(要・属性解放)':''):'なし'],['龍封力',d.es],['防御ボーナス',d.df?'+'+d.df:null],['スロット',slot(d.sl)],...Object.entries(d.ex||{}).map(([a,b])=>[esc(a),esc(b)]),['装着できるビン',d.co?.join('、')]]);
-    if(d.sh)h+=sharp(d.sh);
-    if(d.ml)h+='<h3>吹ける旋律</h3><p>'+d.ml.map(m=>esc(m[0])).join('、')+'</p>';
-    if(d.am)h+=`<h3>使える弾</h3><table><thead><tr><th>弾</th><th class="num">装填</th>${(G.ammo=GAME=='mhw'?['反動','リロード']:GAME=='rise'?['移動撃ち','移動装填']:[]).map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${d.am.map(a=>`<tr><td>${esc(a[0])}${a[2]?` <span class="tag">${a[2]}</span>`:''}</td><td class="num">${a[1]}</td>${G.ammo.map((_,i)=>`<td>${esc(a[i+3]||'-')}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
-  else if(d.d){h+=`<div class="big"><div><b>${d.d[0]}</b>防御力(初期)</div>${d.d[1]?`<div><b>${d.d[1]}</b>最大</div>`:''}${d.d[2]?`<div><b>${d.d[2]}</b>限界突破後</div>`:''}</div>`+kv([['スロット',slot(d.sl)],['シリーズ',d.st?esc(pl(d.st[0])):null],['ランク',d.st?RK[d.st[1]]:null],['制限',d.gd]])+`<h3>属性耐性</h3>`+kv(EL.map((e,i)=>[e,(d.rs[i]>0?'+':'')+d.rs[i]]));
-    if(d.sp)h+='<h3>同じシリーズの防具</h3><p>'+[...new Set(d.sp.map(cn))].filter(x=>x!=d.gk).map(link).join('、')+'</p>'}
-  else if(d.ks)h=`<div class="big"><div><b>${d.ks[2]}</b>パワー</div><div><b>${d.ks[3]}</b>スピード</div><div><b>${d.ks[4]}</b>回復</div></div>`+kv([['攻撃の種類',esc(d.ks[0])],['粉塵の効果',esc(d.ks[1])]]);
-  else if(d.tl)h=`<div class="big"><div><b>${d.tl[0]}秒</b>効果時間</div><div><b>${d.tl[1]}秒</b>再使用まで</div></div>`+kv([['スロット',slot(d.sl)]]);
-  else if(d.g=='e')h=kv([['レア度',d.r],['スロットサイズ',d.js],['付けられる場所',d.jk],...Object.entries(d.ex||{}).map(([a,b])=>[esc(a),esc(b)]),['スキル',d.sk?.map(s=>`${esc(SK[s[0]].n)} Lv${s[1]}`).join('、')]]);
-  else h=kv([['レア度',d.r],['種類',esc(d.k)],['所持できる数',d.carry],['買値',d.buy?d.buy.toLocaleString()+' z':null],['売値',d.sell?d.sell.toLocaleString()+' z':null],['調査ポイント',d.pt],['素材ポイント',d.cw?d.cw[0].map(esc).join('、')+' '+d.cw[1]+'pt':null]]);
-  if(d.u)h+=`<h3>解放条件 ${cond(d.u)}</h3><p>${d.g=='e'?'必要素材か派生元に、このランクで受注できるイベントなどのクエストでしか手に入らない素材があります。':'この条件で受注できるイベントなどのクエストの報酬です。'}素材の入手先とCapcom公式のクエスト条件から求めた目安です。</p>`;
+  let h='';const ex=Object.entries(d.ex||{}).map(([a,b])=>[esc(a),esc(b)]),z=n=>n?n.toLocaleString()+' z':null;
+  if(d.at){
+    h=tiles([d.at!=d.rw&&['攻撃力<br>(表示値)',d.at],['基礎<br>攻撃力',d.rw],['会心率',sgn(d.af)+'%']])
+    +pc('属性とスロット',kv([['属性',d.el?d.el.map(e=>esc(e.join(' '))).join('、')+(d.eh?'(要・属性解放)':''):'なし'],['龍封力',d.es],['スロット',slot(d.sl)],['防御ボーナス',d.df?'+'+d.df:null]]))
+    +(d.sh?pc('斬れ味',sharp(d.sh)):'')
+    +pc(d.k+'の特徴',kv([...ex,['装着できるビン',d.co?.join('、')]]));
+    if(d.ml)h+=pc('吹ける旋律',`<ul class="ml">${d.ml.map(m=>`<li>${esc(m[0])}</li>`).join('')}</ul>`);
+    if(d.am)h+=pc('使える弾',`<table class="gt"><thead><tr><th>弾</th><th class="num">装填</th>${(G.ammo=GAME=='mhw'?['反動','リロード']:GAME=='rise'?['移動撃ち','移動装填']:[]).map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${d.am.map(a=>`<tr><td>${esc(a[0])}${a[2]?` <span class="tag">${a[2]}</span>`:''}</td><td class="num">${a[1]}</td>${G.ammo.map((_,i)=>`<td>${esc(a[i+3]||'-')}</td>`).join('')}</tr>`).join('')}</tbody></table>`)}
+  else if(d.d){
+    h=tiles([['防御力<br>(初期)',d.d[0]],d.d[1]&&['防御力<br>(最大)',d.d[1]],d.d[2]&&['防御力<br>(限界突破後)',d.d[2]]])
+    +pc('属性耐性',`<table class="gt rs"><thead><tr>${EL.map(e=>`<th>${e}</th>`).join('')}</tr></thead><tbody><tr>${d.rs.map(n=>`<td>${sgn(n)}</td>`).join('')}</tr></tbody></table>`)
+    +pc('スロットとシリーズ',kv([['スロット',slot(d.sl)],['シリーズ',d.st?esc(pl(d.st[0])):null],['ランク',d.st?RK[d.st[1]]:null],['制限',d.gd]]));
+    const se=[...new Set((d.sp||[]).map(cn))].filter(x=>x!=d.gk);if(se.length)h+=pc('同じシリーズの防具','<p>'+se.map(link).join('、')+'</p>')}
+  else if(d.ks)h=tiles([['パワー',d.ks[2]],['スピード',d.ks[3]],['回復',d.ks[4]]])+pc('猟虫の特徴',kv([['攻撃の種類',esc(d.ks[0])],['粉塵の効果',esc(d.ks[1])]]));
+  else if(d.tl)h=tiles([['効果時間',d.tl[0]+'秒'],['再使用まで',d.tl[1]+'秒']])+pc('スロット',kv([['スロット',slot(d.sl)]]));
+  else if(d.g=='e')h=pc('基本の情報',kv([['レア度',d.r],['スロットサイズ',d.js],['付けられる場所',d.jk],...ex,['スキル',d.sk?.map(s=>`${esc(SK[s[0]].n)} Lv${s[1]}`).join('、')]]));
+  else h=pc('基本の情報',kv([['種類',esc(d.k)],['レア度',d.r],['所持できる数',d.carry]]))+pc('お金とポイント',kv([['買値',z(d.buy)],['売値',z(d.sell)],['調査ポイント',d.pt],['素材ポイント',d.cw?d.cw[0].map(esc).join('、')+' '+d.cw[1]+'pt':null]]));
+  if(d.u)h+=pc('解放条件 '+cond(d.u),`<p>${d.g=='e'?'必要素材か派生元に、このランクで受注できるイベントなどのクエストでしか手に入らない素材があります。':'この条件で受注できるイベントなどのクエストの報酬です。'}素材の入手先とCapcom公式のクエスト条件から求めた目安です。</p>`);
   return h+`<p class="mut">${LANG=='en'?'日本語名: '+esc(d.j):'英語名: '+esc(d.e)}</p>`;
 }
 function effect(d){
-  let h='';const note=d.fx||d.sk||d.bo||d.el||d.es;
-  if(d.fx)h+=`<h3>使った時の効果</h3><p>${esc(d.fx)}</p>`;
-  if(d.sk)h+='<h3>スキル</h3>'+d.sk.map(s=>skill(s,`Lv${s[1]} / 最大${SK[s[0]].l}`)).join('');
-  if(d.bo)h+=`<h3>シリーズスキル「${esc(pl(d.bo.n))}」</h3>`+d.bo.s.map(s=>skill(s,s[1]+'か所の装備で発動')).join('');
-  if(d.el)h+=`<h3>武器の属性</h3><p>${d.el.map(e=>EL.includes(e[0])?`${e[0]}: 当てるたびに${e[0]}属性の追加ダメージ`:e[0]=='爆破'?'爆破: 蓄積すると爆発して追加ダメージ':`${e[0]}: 蓄積するとモンスターを${e[0]}状態にする`).join('<br>')}</p>`;
-  if(d.es)h+=`<h3>龍封力 ${d.es}</h3><p>古龍がまとう力を抑える効果です。大きいほど起こりやすくなります。</p>`;
-  if(!h)h=d.g=='e'?'<p>追加のスキルや効果はありません。</p>':`<p>使用効果はありません。${USE[d.id]?`${USE[d.id].length}件のレシピで素材になります。`:'換金や交換などに使います。'}</p>`;
-  return h+(note?'<p class="rvn">効果の説明は要約です。詳しい内容は、<button class="lk" data-src="1">出典</button>のリンク先を確認してください。</p>':'');
+  let h='';
+  if(d.fx)h+=sec('使った時の効果',fc('','',`<p>${esc(d.fx)}</p>`));
+  if(d.sk?.length)h+=sec('スキル',d.sk.map(s=>skill(d,s,`Lv${s[1]} / 最大${SK[s[0]].l}`)).join(''));
+  if(d.bo)h+=sec(`シリーズスキル「${esc(pl(d.bo.n))}」`,d.bo.s.map(s=>skill(d,s,s[1]+'か所の装備で発動')).join(''));
+  if(d.el)h+=sec('武器の属性',d.el.map(e=>fc(esc(e[0]),e[1]??'',`<p>${EL.includes(e[0])?`当てるたびに${e[0]}属性の追加ダメージを与えます。`:e[0]=='爆破'?'蓄積すると爆発して、追加ダメージを与えます。':`蓄積すると、モンスターを${e[0]}状態にします。`}${d.eh?'属性解放のスキルが必要です。':''}</p>`,D.some(x=>x.gk!=d.gk&&x.el?.some(y=>y[0]==e[0]))?`<button data-el="${esc(e[0])}">この属性の武器を探す</button>`:'')).join(''));
+  if(d.es)h+=sec('龍封力',fc('龍封力',d.es,'<p>古龍がまとう力を抑える効果です。大きいほど起こりやすくなります。</p>'));
+  if(!h)return fc('','',d.sk?'<p>付くスキルは、このデータに記載がありません。</p>':d.g=='e'?'<p>追加のスキルや効果はありません。</p>':`<p>使用効果はありません。${USE[d.id]?`${USE[d.id].length}件のレシピで素材になります。`:'換金や交換などに使います。'}</p>`);
+  return h+'<p class="rvn">効果の説明は要約です。詳しい内容は、<button class="lk" data-src="1">出典</button>のリンク先を確認してください。</p>';
 }
-const skill=(s,x)=>`<p><b>${esc(SK[s[0]].n)}</b> <span class="tag">${x}</span><br>${esc(SK[s[0]].t)}<br><button class="lk mut" data-sk="${s[0]}">このスキルが付く装備を探す</button></p>`;
+const hasSk=(d,k)=>d.sk?.some(s=>s[0]==k)||d.bo?.s.some(s=>s[0]==k);
+const skill=(d,s,x)=>fc(esc(SK[s[0]].n),x,`<p>${esc(SK[s[0]].t)}</p>`,D.some(y=>y.gk!=d.gk&&hasSk(y,s[0]))?`<button data-sk="${s[0]}">このスキルが付く装備を探す</button>`:'');
 const pct=p=>p?p+'%':'率不明',pbar=p=>`<div class="bar"><i style="width:${p||0}%"></i></div>`;
 const targets=()=>cur.g!='e'?[cur.id]:[...new Set((cur.R?.[rec]?.m||[]).map(m=>m[0]))];
 const rf=x=>!rank||!x||x==rank;
@@ -508,6 +521,7 @@ document.addEventListener('click',e=>{
   else if(s.mat){if(!F.mats.includes(s.mat))F.mats.push(s.mat);F.g='';F.kind='';F.q='';refresh();view('list')}
   else if(b.id=='qn'||b.id=='qm'){const o=b.id=='qn'?'qm':'qn';F[b.id]=!F[b.id];if(!F[b.id])F[o]=true;refresh()} // 両方OFFだと何も探せないので、もう一方をONにする
   else if(s.sk){Object.assign(F,{q:'',g:'e',kind:'',rare:'',lim:'',dlc:'',mats:[],skill:s.sk,elem:''});refresh();view('list')}
+  else if(s.el){Object.assign(F,{q:'',g:'e',kind:'',rare:'',lim:'',dlc:'',mats:[],skill:'',elem:s.el});refresh();view('list')}
   else if(s.rec){rec=+s.rec;recipe();info()}
   else if('uk'in s){useK=s.uk;useN=40;recipe()}
   else if('more'in s){useN+=80;recipe()}
