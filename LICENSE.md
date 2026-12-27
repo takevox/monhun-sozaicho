@@ -22,11 +22,19 @@
 
 確認や補足のために参考にしたページです。文章や画像の転載はしていません。各ページの権利は、それぞれの運営者にあります。
 
-- クエストの受注条件: Capcom公式 イベントクエスト [マスターランク](https://game.capcom.com/world/ja/schedule-master.html)、[下位・上位](https://game.capcom.com/world/ja/schedule.html)
-- マップの階層(ワールド): GameWith [古代樹の森](https://gamewith.net/monsterhunterworld-iceborne/article/show/10954)、[大蟻塚の荒地](https://gamewith.net/monsterhunterworld-iceborne/article/show/10956)、[龍結晶の地](https://gamewith.net/monsterhunterworld-iceborne/article/show/11085)、[渡りの凍て地](https://gamewith.net/monsterhunterworld-iceborne/article/show/10949)、[GamesTunnel](https://www.gamestunnel.com/377/monster-hunter-world-map/)
-- 日本語名の確認(ワールド): [モンハンワールド攻略レシピ](http://mhwg.org/)
-- DLC・イベント限定の判別: Capcom公式 [ワイルズのイベントクエスト](https://info.monsterhunter.com/wilds/event-quest/ja/schedule)、[ワイルズのUSJコラボ](https://www.monsterhunter.com/wilds/en-us/topics/collabo-usj/)、[ファミ通](https://www.famitsu.com/article/202511/58869)、[4Gamer](https://www.4gamer.net/games/759/G075952/20260114007/)、ゲームペディア [ワイルズのDLCと特典](https://gamepedia.jp/mh-wilds/archives/1438)、[ワイルズの素材](https://gamepedia.jp/mh-wilds/items)、[サンブレイクのイベントクエスト](https://gamepedia.jp/mh-rise/archives/23026)、モンハンワールド攻略レシピ [イベントのアイテム](http://mhwg.org/data/3420.html)、VOLX [ワールドの予約特典](https://volx.jp/mhw-yoyakutokuten-uketori)
-- 評価: ゲームエイト [ワイルズ](https://game8.jp/mhwilds)、[ライズ・サンブレイク](https://game8.jp/mhrise)、[ワールド・アイスボーン](https://game8.jp/mhw)、ゲームペディア [ライズ最強武器ランキング](https://gamepedia.jp/mh-rise/archives/12997)。記事へのリンクだけを載せ、内容の転載や要約はしていません。
+| 出典元 | 利用規約など | 使い道 | 参照したページ |
+|---|---|---|---|
+| [カプコン公式](https://www.monsterhunter.com/) | [サイトのご利用について](https://www.capcom-games.com/ja-jp/site/)、[二次創作ガイドライン](https://www.capcom-games.com/en/fan-content-guidelines/) | クエストの受注条件、イベント限定の判別 | [ワールド イベントクエスト(マスターランク)](https://game.capcom.com/world/ja/schedule-master.html)、[ワールド イベントクエスト(下位・上位)](https://game.capcom.com/world/ja/schedule.html)、[ワイルズ イベントクエスト](https://info.monsterhunter.com/wilds/event-quest/ja/schedule)、[ワイルズ USJコラボ](https://www.monsterhunter.com/wilds/en-us/topics/collabo-usj/) |
+| [ゲームペディア](https://gamepedia.jp/) | [利用規約](https://gamepedia.jp/rule)、[引用について](https://gamepedia.jp/about) | DLC・特典・イベント限定の判別、評価の記事へのリンク | [ワイルズ DLCと特典](https://gamepedia.jp/mh-wilds/archives/1438)、[ワイルズ 素材](https://gamepedia.jp/mh-wilds/items)、[サンブレイク イベントクエスト](https://gamepedia.jp/mh-rise/archives/23026)、[ライズ 最強武器ランキング(評価)](https://gamepedia.jp/mh-rise/archives/12997) |
+| [モンハンワールド攻略レシピ](http://mhwg.org/) | 規約のページなし(無断転載禁止、リンク自由) | ワールドの日本語名、イベント限定の判別 | [イベントのアイテム](http://mhwg.org/data/3420.html) |
+| [GameWith](https://gamewith.net/) | [利用規約(英語)](https://gamewith.net/terms) | ワールドのマップの階層 | [古代樹の森](https://gamewith.net/monsterhunterworld-iceborne/article/show/10954)、[大蟻塚の荒地](https://gamewith.net/monsterhunterworld-iceborne/article/show/10956)、[龍結晶の地](https://gamewith.net/monsterhunterworld-iceborne/article/show/11085)、[渡りの凍て地](https://gamewith.net/monsterhunterworld-iceborne/article/show/10949) |
+| [GamesTunnel](https://www.gamestunnel.com/) | [利用規約(英語)](https://www.gamestunnel.com/terms-of-service/) | ワールドのマップの階層 | [フィールドの階層数](https://www.gamestunnel.com/377/monster-hunter-world-map/) |
+| [ファミ通.com](https://www.famitsu.com/) | [利用規約](https://www.famitsu.com/terms) | ワイルズのイベント限定の判別 | [ワイルズ イベントクエスト](https://www.famitsu.com/article/202511/58869) |
+| [4Gamer.net](https://www.4gamer.net/) | 規約のページなし(無断転載禁止、リンク可) | ワイルズのイベント限定の判別 | [ワイルズ イベントクエスト](https://www.4gamer.net/games/759/G075952/20260114007/) |
+| [VOLX](https://volx.jp/) | [著作権とリンクについて](https://volx.jp/privacy-policy) | ワールドの予約特典の判別 | [ワールド 予約特典](https://volx.jp/mhw-yoyakutokuten-uketori) |
+| [ゲームエイト](https://game8.jp/) | [利用規約](https://game8.jp/terms) | 評価の記事へのリンクだけ | [ワイルズ](https://game8.jp/mhwilds)、[ライズ・サンブレイク](https://game8.jp/mhrise)、[ワールド・アイスボーン](https://game8.jp/mhw) |
+
+ゲームエイトは、記事へのリンクだけを載せ、内容の転載や要約はしていません。
 
 ## 3. フォント
 
