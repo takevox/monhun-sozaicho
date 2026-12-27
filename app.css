@@ -158,7 +158,7 @@ main:not([data-view=mid]){z-index:2}#mode{width:calc(100% - 32px)}#mode button{m
 .kr{display:flex;align-items:stretch}.kx{flex:none;width:36px;display:grid;place-items:center;border-radius:8px}.kx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:rotate .15s}.kx[aria-expanded=true] svg{rotate:90deg}
 #kindp [data-kind]{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:36px;padding:0 12px 0 8px;border-radius:8px}#kindp .ka{padding-inline-start:36px}#kindp .kc{font-weight:700}#kindp small{font-size:14px;font-weight:400;color:var(--sub);font-variant-numeric:tabular-nums}
 .kl{margin:0 0 4px 17px;padding-inline-start:20px;border-inline-start:2px solid var(--line)}#kindp button:hover{background:var(--soft)}#kindp [data-kind][aria-pressed=true]{background:var(--sel);color:var(--selink);font-weight:700}#kindp [aria-pressed=true] small{color:var(--selsub)}#kindp button:focus-visible{outline-offset:-3px}#kindp [aria-pressed=true]:focus-visible{outline-color:var(--selink)}
-.fr .lb{color:var(--ink)}
+.fr[hidden]{display:none}.fr .lb{color:var(--ink)}
 @media(max-width:640px),(pointer:coarse){#kindb,#kindp [data-kind],.kx{min-height:44px}.kx{width:44px}#kindp .ka{padding-inline-start:44px}.kl{margin-inline-start:21px}}
 @media(prefers-reduced-motion:reduce){.kx svg{transition:none}}
 /* 名前の表記 */
@@ -215,5 +215,5 @@ main:not([data-view=mid]){z-index:2}#mode{width:calc(100% - 32px)}#mode button{m
 @media(max-width:374px){#crumb ol{padding:0 12px}#crumb li+li::before{margin-inline:4px}#crumb .tight li:first-child{flex-shrink:4}}
 
 .srch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.srch>div:first-child{position:relative}.qt{display:flex;gap:4px}.qt button{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--ctl);border-radius:8px;background:var(--bg);color:var(--sub)}.qt button:hover{background:var(--soft)}.qt button[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--selink)}.srch .qt svg{position:static;translate:none;width:22px;height:22px;stroke:currentColor;stroke-linejoin:round}
-.g.dl{background:#1f5c99}.g.ev{background:#80500a}.lim b{color:var(--ink);margin-inline-end:8px}.lim{font-size:14px}
+.g.dl{background:#1f5c99}.g.ev{background:#80500a}.lim b{color:var(--ink);margin-inline-end:8px}.lim{font-size:14px}.lim b+b{display:block;margin-top:4px}
 @media(max-width:640px),(pointer:coarse){.qt button{width:44px;height:44px}}

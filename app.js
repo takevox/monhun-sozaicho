@@ -11,7 +11,7 @@ const IC={'大剣':'M5 19l3-3M7 14l3 3M8 15L17 3l4 0 0 4L10 17','太刀':'M3 21l
 const icon=d=>`<span class="ic" style="--c:${d.g=='e'&&!d.c?RC[d.r]||RC[0]:CC[d.c]||RC[d.r]||RC[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[d.k]||'M12 3l9 9-9 9-9-9z'}"/></svg></span>`;
 let D,I={},SRC={},SK,MO,QU,FI,USE={},KID={},shown=[],cur=null,rec=0,useK='',useN=40,tab='perf',rank='';
 let mp={f:0,ctx:null,area:0,fl:''};
-const F={q:'',qn:true,qm:false,g:'',kind:'',rare:'',lim:'',mats:[],skill:'',elem:'',sort:'id',desc:false};
+const F={q:'',qn:true,qm:false,g:'',kind:'',rare:'',lim:'',dlc:'',mats:[],skill:'',elem:'',sort:'id',desc:false};
 let myFl={};try{myFl=JSON.parse(localStorage.getItem('mhw-floors')||'{}')}catch{}
 /* 追跡リスト: 作品ごとに別々に保存する。GAME を切り替えると別のリストになり、混ざらない */
 // cfg: mr=最上位ランクの短い呼び名, rk=ランク表示, first=最初に開く項目
@@ -26,7 +26,7 @@ let LANG='ja',E={m:[],s:[],q:[],w:{}};try{if(localStorage.getItem('hunt-lang')==
 const pl=x=>LANG=='en'?E.w[x]||x:x; // 場所とシリーズ名。元の日本語は照合に使うので、表示の時だけ置き換える
 function names(){const en=LANG=='en';D.forEach(d=>d.n=en?d.e:d.j);[[MO,E.m],[SK,E.s],[QU,E.q]].forEach(([a,b])=>a.forEach((x,i)=>{x.j??=x.n;x.n=en&&b[i]||x.j}))}
 function setLang(l,keep=true){
-  LANG=l;if(keep)try{localStorage.setItem('hunt-lang',l)}catch{}langUI();if(!cur)return;names();skillOpts();
+  LANG=l;if(keep)try{localStorage.setItem('hunt-lang',l)}catch{}langUI();if(!cur)return;names();skillOpts();dlcOpts();
   const y=$('#rows').scrollTop,z=$('#recipe').scrollTop,c=mp.ctx;controls();filter();$('#rows').scrollTop=y;rows();
   if(c)mp.ctx=c.kind=='mon'?ctxMon(c.ref):c.kind=='gather'?ctxGather(c.ref):ctxTrack();
   recipe();info();$('#recipe').scrollTop=z;mode($('#mode [aria-pressed=true]').dataset.m);
@@ -71,12 +71,21 @@ const gb=d=>(d.mr?`<i class="g">${G.mr}</i>`:'')+(d.lm?`<i class="g ${d.lm=='d'?
 // 入手が限られる理由。lm は d=DLCや特典、v=イベント(build_limit.py が付ける)。mr は有料の拡張コンテンツが要る
 const EXP={mhw:'アイスボーン',rise:'サンブレイク'},LIM={E:()=>`拡張コンテンツ(${EXP[GAME]})が必要`,d:()=>'DLC・購入特典だけ',v:()=>'イベント・コラボ限定',N:()=>'DLC等の条件なし'};
 const inL=(d,l)=>l=='E'?!!d.mr:l=='N'?!d.mr&&!d.lm:d.lm==l;
+// 収録DLC。値は 'E'(拡張コンテンツ) か、DLCの正式な日本語名
+const inD=(d,v)=>v=='E'?!!d.mr:!!d.dn?.includes(v);
+function dlcOpts(){
+  const n=v=>new Set(D.filter(d=>inD(d,v)).map(d=>d.gk)).size,o=(v,t)=>`<option value="${esc(v)}">${esc(t)} (${n(v).toLocaleString()})</option>`;
+  const L=[...new Set(D.flatMap(d=>d.dn||[]))],K=[['重ね着装備',/重ね着装備/],['重ね着武器',/重ね着武器/],['装備・武器',/追加(装備|武器)/],['特典',/./]],s=new Set,g=K.map(([t,r])=>[t,L.filter(x=>!s.has(x)&&r.test(x)&&s.add(x))]);
+  const E=D.some(d=>d.mr);$('#dlc').closest('.fr').hidden=!E&&!L.length;
+  $('#dlc').innerHTML='<option value="">すべて</option>'+(E?`<optgroup label="拡張コンテンツ">${o('E',EXP[GAME])}</optgroup>`:'')+g.filter(x=>x[1].length).map(([t,a])=>`<optgroup label="${t}">${a.map(v=>o(v,dn1(v))).join('')}</optgroup>`).join('');$('#dlc').value=F.dlc;
+}
+const dn1=v=>{const x=pl(v);return LANG=='en'?x:x.replace(/^(.*?)「(.*)」$/,(_,a,b)=>b+(/^【(.*)】/.test(a)?`(${a.match(/^【(.*?)】/)[1]})`:''))};
 function limRow(d){
-  const L=[];
+  const L=[],dl=d.dn?.length?`<p class="unl lim"><span>収録DLC</span>${d.dn.map(n=>`<b>${esc(pl(n))}</b>`).join('')}${d.lm?'':'DLCがなくても、ゲーム内で作れます。'}</p>`:'';
   if(d.lm=='d')L.push('<b>DLC・購入特典だけ</b>有料のダウンロードコンテンツ、予約や購入の特典、ほかのゲームとの連動などで配られたものです。ゲーム内では作れません。');
   if(d.lm=='v'){const m=[...new Set((R=>R?[...R.m.map(x=>x[0]),R.p]:[])((d.R||[])[rec]))].filter(i=>i&&I[i].lm);L.push(`<b>イベント・コラボ限定</b>${m.length?`${m.map(i=>`「${esc(I[i].n)}」`).join('')}が必要です。`:''}イベントクエスト、季節の催し、コラボの報酬です。配信や開催の時期によっては入手できません。`)}
   if(d.mr)L.push(`<b>${EXP[GAME]}が必要</b>有料の拡張コンテンツを持っていないと入手できません。`);
-  return L.map(x=>`<p class="unl lim"><span>入手条件</span>${x}</p>`).join('')+(d.ly||d.at===0?'<p class="unl"><span>補足</span>見た目だけを変える「重ね着」です。攻撃力や防御力はありません。</p>':'');
+  return L.map(x=>`<p class="unl lim"><span>入手条件</span>${x}</p>`).join('')+dl+(d.ly||d.at===0?'<p class="unl"><span>補足</span>見た目だけを変える「重ね着」です。攻撃力や防御力はありません。</p>':'');
 }
 const link=id=>`<button class="lk" data-go="${id}">${esc(I[id].n)}</button>`;
 const stat=(d)=>({at:d.rw,def:d.d?.[1]??d.d?.[0],rare:d.r,af:d.at?d.af:undefined,el:d.el?.[0]?.[1],nm:d.R?.[0]?.m.length,sell:d.sell})[F.sort];
@@ -112,7 +121,7 @@ const inG=d=>F.g=='t'?seen(d.id):F.g=='s'?isF(d.id):d.g==F.g;
 let MQ=new Map; // 必要素材の名前で見つかった項目 → 当てはまった素材
 function filter(){
   const q=norm(F.q);MQ=new Map;if(q&&F.qm)for(const i in USE)if(I[i].z.includes(q))USE[i].forEach(u=>MQ.has(u)||MQ.set(u,i));
-  shown=D.filter(d=>(!F.g||inG(d))&&inK(d)&&(!F.rare||(F.rare=='G'?d.mr:F.rare=='U'?d.u:d.r==F.rare))&&(!F.lim||inL(d,F.lim))&&(!q||F.qn&&d.z.includes(q)||MQ.has(d.id))
+  shown=D.filter(d=>(!F.g||inG(d))&&inK(d)&&(!F.rare||(F.rare=='G'?d.mr:F.rare=='U'?d.u:d.r==F.rare))&&(!F.lim||inL(d,F.lim))&&(!F.dlc||inD(d,F.dlc))&&(!q||F.qn&&d.z.includes(q)||MQ.has(d.id))
     &&F.mats.every(m=>d.R?.some(r=>r.m.some(x=>x[0]==m)))&&(F.skill===''||d.sk?.some(s=>s[0]==F.skill)||d.bo?.s.some(s=>s[0]==F.skill))&&(!F.elem||(F.elem=='無'?d.at&&!d.el:d.el?.some(e=>e[0]==F.elem))));
   const s=F.desc?-1:1;
   if(F.sort=='name')shown.sort((a,b)=>s*a.n.localeCompare(b.n,LANG));
@@ -125,11 +134,11 @@ function filter(){
 const side=d=>!['id','name','rare'].includes(F.sort)&&stat(d)==null?'—':F.sort=='sell'?`${d.sell} z`:F.sort=='nm'?`${stat(d)} 種`:F.sort=='af'?`${d.af}%`:F.sort=='el'?`${d.el[0].join(' ')}`:d.at?`攻 ${d.rw}`:d.d?`防 ${d.d[1]??d.d[0]}`:'';
 // 効いている条件を1つずつ外せる札にする。並び替えは条件ではないので含めない
 function chips(){
-  const t=(i,l)=>F[i]!==''&&F[i]!=null?[[i,l,i=='lim'?LIM[F.lim]():$('#'+i).selectedOptions[0]?.text||F[i]]]:[];
-  const L=[...(F.g=='s'?[['g','','お気に入りだけ']]:F.g?[['g','分類',{m:'素材',i:'アイテム',e:'装備',t:'追跡中'}[F.g]]]:[]),...(F.q?[['q',[F.qn&&'名前',F.qm&&'必要素材'].filter(Boolean).join('・'),F.q]]:[]),...(F.kind?[['kind','種類',kindName(F.kind)+(F.kind[0]=='*'?'すべて':'')]]:[]),...t('rare','レア度'),...t('lim','入手条件'),...F.mats.map(m=>['m:'+m,'必要素材',I[m].n]),...t('skill','スキル'),...t('elem','属性')];
+  const t=(i,l)=>F[i]!==''&&F[i]!=null?[[i,l,i=='lim'?LIM[F.lim]():i=='dlc'?F.dlc=='E'?EXP[GAME]:pl(F.dlc):$('#'+i).selectedOptions[0]?.text||F[i]]]:[];
+  const L=[...(F.g=='s'?[['g','','お気に入りだけ']]:F.g?[['g','分類',{m:'素材',i:'アイテム',e:'装備',t:'追跡中'}[F.g]]]:[]),...(F.q?[['q',[F.qn&&'名前',F.qm&&'必要素材'].filter(Boolean).join('・'),F.q]]:[]),...(F.kind?[['kind','種類',kindName(F.kind)+(F.kind[0]=='*'?'すべて':'')]]:[]),...t('rare','レア度'),...t('lim','入手条件'),...t('dlc','収録DLC'),...F.mats.map(m=>['m:'+m,'必要素材',I[m].n]),...t('skill','スキル'),...t('elem','属性')];
   $('#chips').innerHTML='<h2>現在の条件</h2>'+(L.length?'':'<span class="no-c">なし(すべて表示)</span>')+L.map(([k,l,v])=>`<button data-rm="${esc(k)}" aria-label="${esc((l?l+': ':'')+v)}の条件を外す">${l?`<span>${l}:</span>`:''}${esc(v)} <b aria-hidden="true">×</b></button>`).join('')+(L.length>1?'<button id="clear">すべて解除</button>':'');
 }
-const noCond=()=>{Object.assign(F,{q:'',kind:'',rare:'',lim:'',mats:[],skill:'',elem:'',g:''})};
+const noCond=()=>{Object.assign(F,{q:'',kind:'',rare:'',lim:'',dlc:'',mats:[],skill:'',elem:'',g:''})};
 const DIR={id:['図鑑順','逆順'],get name(){return LANG=='en'?['A→Z','Z→A']:['あ→ん','ん→あ']}};
 function rows(){
   const b=$('#rows'),a=Math.max(0,(b.scrollTop/52|0)-4),n=(b.clientHeight/52|0)+10;
@@ -138,7 +147,7 @@ function rows(){
 function controls(){
   $$('#grp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==F.g));$('#favbtn').setAttribute('aria-pressed',F.g=='s');
   kindTree();
-  $('#rare').value=F.rare;$('#lim').value=F.lim;$('#qn').setAttribute('aria-pressed',F.qn);$('#qm').setAttribute('aria-pressed',F.qm);$('#q').placeholder=[F.qn&&'名前',F.qm&&'必要素材'].filter(Boolean).join('・')+'で検索';$('#skill').value=F.skill;$('#elem').value=F.elem;$('#sort').value=F.sort;$('#q').value=F.q;
+  $('#rare').value=F.rare;$('#lim').value=F.lim;$('#dlc').value=F.dlc;$('#qn').setAttribute('aria-pressed',F.qn);$('#qm').setAttribute('aria-pressed',F.qm);$('#q').placeholder=[F.qn&&'名前',F.qm&&'必要素材'].filter(Boolean).join('・')+'で検索';$('#skill').value=F.skill;$('#elem').value=F.elem;$('#sort').value=F.sort;$('#q').value=F.q;
   $$('[data-eq]').forEach(x=>x.hidden=F.g=='m'||F.g=='i');{const l=DIR[F.sort]||['小さい順','大きい順'];$('#dir').textContent=l[+F.desc];$('#dir').setAttribute('aria-label',`並び順: ${l[+F.desc]}。押すと${l[+!F.desc]}`)}
 }
 const refresh=()=>{controls();filter();save()};
@@ -502,7 +511,7 @@ document.addEventListener('click',e=>{
   else if(s.rm){const k=s.rm;if(k.startsWith('m:'))F.mats=F.mats.filter(m=>m!=k.slice(2));else F[k]='';refresh();($('#chips button')||$('#flt summary')).focus()}
   else if(s.mat){if(!F.mats.includes(s.mat))F.mats.push(s.mat);F.g='';F.kind='';F.q='';refresh();view('list')}
   else if(b.id=='qn'||b.id=='qm'){const o=b.id=='qn'?'qm':'qn';F[b.id]=!F[b.id];if(!F[b.id])F[o]=true;refresh()} // 両方OFFだと何も探せないので、もう一方をONにする
-  else if(s.sk){Object.assign(F,{q:'',g:'e',kind:'',rare:'',lim:'',mats:[],skill:s.sk,elem:''});refresh();view('list')}
+  else if(s.sk){Object.assign(F,{q:'',g:'e',kind:'',rare:'',lim:'',dlc:'',mats:[],skill:s.sk,elem:''});refresh();view('list')}
   else if(s.rec){rec=+s.rec;recipe();info()}
   else if('uk'in s){useK=s.uk;useN=40;recipe()}
   else if('more'in s){useN+=80;recipe()}
@@ -518,7 +527,7 @@ document.addEventListener('click',e=>{
   else if(s.m){const x=s.m=='map'&&(!mp.ctx||mp.ctx.kind=='track')&&subjects()[0];x?openMap(x.f()):mode(s.m)}
   else if(s.tk){tk=s.tk;tree();$(`[data-tk=${s.tk}]`)?.focus()}
   else if('tz'in s){tz=!!s.tz;tree();$(`[data-tz="${s.tz}"]`)?.focus()}
-  else if(s.tg){Object.assign(F,{q:'',g:'',kind:s.tg,rare:'',lim:'',mats:[s.of],skill:'',elem:''});refresh();view('list')}
+  else if(s.tg){Object.assign(F,{q:'',g:'',kind:s.tg,rare:'',lim:'',dlc:'',mats:[s.of],skill:'',elem:''});refresh();view('list')}
   else if(s.game){$('#games').hidePopover();if(s.game!=GAME)load(s.game)}
   else if(s.v)view($('main').dataset.view==s.v?'mid':s.v);
   else if(s.cx){const c=$('#crumb');c.dataset.all=1;crumb();$('#crumb li:nth-child(3) button')?.focus({preventScroll:true})}
@@ -529,7 +538,7 @@ document.addEventListener('click',e=>{
   else if(b.id=='clear'||b.id=='clear2'){noCond();refresh();$('#flt summary').focus()}
 });
 document.addEventListener('change',e=>{const i=e.target.id;
-  if(['rare','lim','skill','elem','sort'].includes(i)){F[i]=e.target.value;if(i=='sort')F.desc=!['id','name','nm'].includes(F.sort);refresh()}
+  if(['rare','lim','dlc','skill','elem','sort'].includes(i)){F[i]=e.target.value;if(i=='sort')F.desc=!['id','name','nm'].includes(F.sort);refresh()}
   if(i=='setfl'){const k=FI[mp.f].k;(myFl[k]??={})[mp.area]=+e.target.value;try{localStorage.setItem('mhw-floors',JSON.stringify(myFl))}catch{}map()}});
 $('#scrim').addEventListener('click',()=>view('mid'));
 $('#rlq').addEventListener('input',revList);$('#rlk').addEventListener('change',revList);
@@ -580,12 +589,12 @@ async function load(g,h){
     const uR=new Set(D.map(d=>d.r)),uE=new Set(D.flatMap(d=>d.at?d.el?d.el.map(e=>e[0]):['無']:[]));
     $('#rare').innerHTML='<option value="">すべて</option>'+(D.some(d=>d.mr)?`<option value="G">${g=='mhw'?'G級(マスターランク)':'マスターランク'}のみ</option>`:'')+(D.some(d=>d.u)?'<option value="U">解放条件あり</option>':'')+[...uR].filter(Boolean).sort((a,b)=>a-b).map(x=>`<option value="${x}">レア${x}</option>`).join('');
     $('#lim').innerHTML='<option value="">すべて</option>'+['E','d','v','N'].map(l=>[l,new Set(D.filter(d=>inL(d,l)).map(d=>d.gk)).size]).filter(x=>x[1]).map(([l,n])=>`<option value="${l}">${LIM[l]()} (${n.toLocaleString()})</option>`).join('');
-    skillOpts();
+    skillOpts();dlcOpts();
     $('#elem').innerHTML='<option value="">すべて</option>'+[...new Set([...EL,'毒','麻痺','睡眠','爆破',...uE])].filter(x=>x!='無'&&uE.has(x)).concat(uE.has('無')?['無']:[]).map(x=>`<option value="${x}">${x=='無'?'属性なし':x}</option>`).join('');
     $('#sort').innerHTML=SORT.filter(x=>['id','name'].includes(x[0])||(F.sort=x[0],D.some(d=>stat(d)!=null))).map(x=>`<option value="${x[0]}">${g!='mhw'&&x[0]=='def'?'防御力':x[1]}</option>`).join('');
     $('#count').textContent=`非公式データ ${Object.keys(VG).length.toLocaleString()}件`;Object.assign(F,JSON.parse(F0));KO.clear();kindOpen(false);
     let o={};try{o=JSON.parse(localStorage.getItem(G.key)||'{}');localStorage.setItem('hunt-game',g)}catch{}
-    if(o.F){Object.assign(F,o.F);F.mats=(F.mats||[]).filter(m=>I[m]);if(!F.qn&&!F.qm)F.qn=true;['rare','lim','skill','elem','sort'].forEach(i=>{if(![...$('#'+i).options].some(x=>x.value==F[i]))F[i]=i=='sort'?'id':''})}if(TABS.some(t=>t[0]==o.tab))tab=o.tab;
+    if(o.F){Object.assign(F,o.F);F.mats=(F.mats||[]).filter(m=>I[m]);if(!F.qn&&!F.qm)F.qn=true;['rare','lim','dlc','skill','elem','sort'].forEach(i=>{if(![...$('#'+i).options].some(x=>x.value==F[i]))F[i]=i=='sort'?'id':''})}if(TABS.some(t=>t[0]==o.tab))tab=o.tab;
     gameUI();autoT();tcount();fcount();controls();filter();const{id,o:lo}=unlink(h||'');go(I[id]?id:I[o.id]?o.id:(D.find(d=>d.j==G.first)||D[0]).id);view('mid');if(lo&&I[id])applyLink(lo);
   }catch(e){if(want==g){if(D)gameUI();$('#count').textContent='データを読み込めませんでした。ページを再読み込みしてください。('+e.message+')'}}
   finally{if(want==g)$('#game').removeAttribute('aria-busy')}

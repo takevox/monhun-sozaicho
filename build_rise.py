@@ -167,9 +167,8 @@ SEN=msgs('armor_series_name_msg','armor_series_name_msg_mr');ST=collections.defa
 for x in P('armor'):
     if not x['is_valid'] or not isinstance(x['pl_armor_id'],dict):continue
     K,i=next(iter(x['pl_armor_id'].items()))
-    # 154〜192番は、名前の番号が2つ小さい(材料とDLCの配布リストで確認)。154と155は性能のない重複なので出さない
-    if i in(154,155):continue
-    n=AN.get((K,i-2 if 154<=i<=192 else i))
+    # 名前の番号は、欠番の156と160を境に1つ、2つと小さくなる(材料とDLCの配布リストで確認)
+    n=AN.get((K,i-2 if 161<=i<=192 else i-1 if 157<=i<=159 else i))
     if n and not BAD.search(n[0]):rows.append((x['series'],[a[0] for a in AK].index(K),K,i,n,x))
 rows.sort(key=lambda r:(r[0],r[1]))
 PCS=collections.defaultdict(list)

@@ -3,7 +3,7 @@
 #   v = イベントクエスト、季節の催し、コラボで配られた素材が要る
 # 素材の印は「入手先がイベントクエストだけ」のデータと、攻略サイトのイベント報酬の一覧を確かめて決めた。装備は、どの作り方でも印の付いた素材(か派生元)が要る時だけ印を付ける
 import json,sys
-from common import dump,HERE
+from common import dump,load,HERE
 R=json.load(open(sys.argv[1]))
 def names(D,t):
     o=set();I={}
@@ -18,15 +18,26 @@ L_V='''煌雷竜の狩猟証γ 波衣竜の狩猟証γ 獄焔蛸の狩猟証γ �
 R_V='''秘密の変装ツール 天道絵巻物 知識の結晶 ワイルドな黒革 漆黒の水晶 殺意の波動 狩友チケット 愛犬のネジパーツ 壊れた騎士の鎧 潜水チケット 煌めきチケット 感謝チケット 開花チケット オトモリング ハンターリング 蒼世の宝玉 紅晶チケット 軽装の異国製図 マーレチケット スチームチケット グラスチケット 怪盗の予告状 黒翼耳チケット 裂水の異国製図 代償の異国製図 ガル面具チケット 太古の破片 バンダナチケット もこふわチケット 水辺の異国製図 宝石の異国製図 小花咲く植木鉢 王道の異国製図 魅惑の異国製図 マッスルの証明 うさみみチケット 大禍封滅の糸 闇転の黒布 結晶の異国製図 ブラッドチケット マッスルの証明Ｇ'''
 for g,V in(('',W_V),('wilds',L_V),('rise',R_V)):
     p=f'{HERE}/data/{g}/items.json';D=json.load(open(p));print('■',g or 'world')
-    for d in D:d.pop('lm',None)
+    for d in D:d.pop('lm',None);d.pop('dn',None)
+    DN={} # 項目 → 収録されているDLCや特典の名前 [日本語, 英語]
     S={i:'v' for i in names(D,V)}
-    if g=='':S['c234']='d'                    # 追い風の護石(予約特典)
+    if g=='':S['c234']='d';DN['c234']=[['予約特典「追い風の護石」','Pre-order bonus: "Fair Wind Charm"']]
     if g=='wilds':
-        for i in names(D,'希望の護石'):S[i]='d' # 早期購入特典
+        for i in names(D,'希望の護石'):S[i]='d';DN[i]=[['早期購入特典「希望の護石」','Early purchase bonus: "Hope Charm"']]
     if g=='rise':
         Q=set(R['dlc'])
         for d in D:
-            if not d.get('R') and (d['id'][5:] in {x[5:] for x in Q} or d.get('at')==0):S[d['id']]='d'
+            if not d.get('R') and ({d['id'],*d.get('al',[])}&Q or d.get('at')==0):S[d['id']]='d'
+        for d in D:
+            for i in [d['id'],*d.get('al',[])]:
+                for n in R['names'].get(i,[]):
+                    if n not in DN.setdefault(d['id'],[]):DN[d['id']].append(n)
+            if d.get('at')==0:DN[d['id']]=[R['weapon'][d['n']]]
+    e=load(f'{HERE}/data/{g}/en.json')
+    for d in D:
+        if DN.get(d['id']):
+            d['dn']=[n[0] for n in DN[d['id']]];e['w'].update({a:b for a,b in DN[d['id']]})
+    dump(g,'en',e);print('  収録DLCの分かる項目',sum('dn' in d for d in D),'DLC',len({n for d in D for n in d.get('dn',[])}))
     I={d['id']:d for d in D}
     for d in list(D):
         for a in d.get('al',[]):I[a]=d
