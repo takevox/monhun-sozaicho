@@ -236,8 +236,8 @@ main:not([data-view=mid]){z-index:2}#mode{width:calc(100% - 32px)}#mode button{m
 .fsec{margin:0 0 24px}#body .fh{display:flex;align-items:center;gap:12px;margin:0 0 8px}.fh::after{content:"";flex:1;height:2px;background:var(--ctl)}.fsec>.pc{margin-bottom:8px}
 #body .pc>.pa{display:flex;padding:0;border-top:1px solid var(--line)}.pa>button{flex:1;min-height:44px;padding:4px 12px;background:var(--soft);font-size:14px;font-weight:500;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}.pa>button:hover{background:var(--band)}
 .slt{list-style:none;margin:0;padding:0}.slt li{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:16px}.slt b{flex:none}.slt span{flex:1}.slt em{font-style:normal;font-weight:700}.pc>div>.slt+.mut{font-size:14px}
-/* 数字だけを見せる所: 位置をそろえ、太字と濃い文字色で目立たせる */
-#body td.num,#body .rs td,#body .sht td,#body .pc table:not(.gt) td,.pc>h4>span,.slt em{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}#body td.num,#body .rs td,#body .sht td{font-size:16px}#body td.num .mut,#body .sht td .mut{font-weight:400}#tabs small{font-weight:700}#body .c{text-align:center}
+/* 単体で見せる数字は太字と濃い文字色で目立たせる。表の中の数字は、位置だけそろえて強調しない */
+.pc>h4>span,.slt em{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}.sht td{font-variant-numeric:tabular-nums}#tabs small{font-weight:700}#body .c{text-align:center}
 #body .shl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin:8px 0 0}#body .shl:first-child{margin-top:0}.shl b{font-weight:700}
 .sht{margin-top:8px}.sht th,.sht td{padding:4px 2px;text-align:center}.sht tr>:first-child{text-align:start;white-space:nowrap}.sht thead i{display:block;height:8px;margin:0 2px 4px;border-radius:4px;border:1px solid var(--ctl)}
 #body .gt td,#body .gt th{vertical-align:middle}.sharp{outline:1px solid var(--ctl)}
