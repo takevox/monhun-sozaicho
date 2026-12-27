@@ -155,6 +155,9 @@ const refresh=()=>{controls();filter();save()};
 /* レシピ */
 const node=(id,x='',c='')=>`<button class="node ${c}" data-go="${id}">${icon(I[id])}<span>${esc(I[id].n)}${x}${gb(I[id])}</span></button>`;
 const haveSrc=id=>['l','m','q'].find(k=>SRC[id]?.[k]?.length);
+// スマートフォンだけに出す、カードの一番下のアクション。カードが長い間は、画面の下に付いて見える。広い画面では、横に詳細パネルが出ているので要らない
+const side3=d=>{const t=haveSrc(d.id),m=subjects().length,b=(a,on,l,no,p,x)=>`<button ${a}${on?'':' disabled'} aria-label="${on?l:no}" title="${on?l:no}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>${x}</button>`;
+  return`${b('data-tab="perf"',1,'詳細を見る','','M4 4h16v16H4zM14 4v16','詳細')}${b(`data-tab="${t}"`,t,'入手先を見る','入手先の情報はありません','M12 3v11M7.500 9.500L12 14l4.500-4.500M4 14v6h16v-6','入手先')}${b('data-m="map"',m,'マップで見る','マップに出せる場所はありません','M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14','マップ')}`};
 function recipe(){
   const d=cur,R=d.R||[],r=R[rec]||null,kids=KID[d.id]||[],use=USE[d.id]||[];
   const par=r?.p||(!r&&d.p)||null;let chain=[],p=d.p,g=0;while(p&&g++<30){chain.unshift(p);p=I[p].p}
@@ -168,7 +171,8 @@ function recipe(){
   ${R.length>1?`<div class="seg" role="group" aria-label="レシピの切り替え">${R.map((x,i)=>`<button data-rec="${i}" aria-pressed="${i==rec}">${x.t}${R.filter(y=>y.t==x.t).length>1?' '+(i+1):''}</button>`).join('')}</div>`:''}
   ${r?`<section class="need"><h4>${r.t}に必要な素材一覧<span>${r.m.length}種${r.y>1?`・${r.y}個できる`:''}</span></h4>${r.m.map(m=>need(...m)).join('')}${r.c?pts(r.c):''}</section>`
     :`<p>${esc(noRecipe(d))}</p>`}
-  <div class="act">${d.g!='e'&&haveSrc(d.id)?`<button data-tab="${haveSrc(d.id)}">入手先を見る</button>`:''}${use.length?`<button data-mat="${d.id}">一覧をこの素材で絞り込む</button>`:''}${SRC[d.id]?.l?`<button data-gather="${d.id}">採集マップを見る</button>`:''}${cur.g!='e'&&!SRC[d.id]?.l&&subjects().length?'<button data-m="map">入手先のマップを見る</button>':''}</div></article>
+  ${use.length?`<div class="act"><button data-mat="${d.id}">一覧をこの素材で絞り込む</button></div>`:''}
+  <div class="sd" role="group" aria-label="この項目の操作">${side3(d)}</div></article>
   ${kids.length?`<div class="below"><h3>派生先</h3><div class="nodes" id="down">${kids.map(k=>node(k)).join('')}</div></div>`:''}
   ${use.length?`<div class="below"><h3>これを素材にするもの ${use.length}件</h3><div class="filt" ${ks.length<2?'hidden':''}><button data-uk="" aria-pressed="${!useK}">すべて</button>${ks.map(k=>`<button data-uk="${esc(k)}" aria-pressed="${k==useK}">${esc(k)} ${use.filter(u=>I[u].k==k).length}</button>`).join('')}</div><div class="nodes" ${kids.length?'':'id="down"'}>${ul.slice(0,useN).map(u=>{const n=I[u].R.flatMap(x=>x.m).find(m=>m[0]==d.id);return node(u,` <b>×${n[1]}</b>`)}).join('')}</div>${ul.length>useN?`<button class="more" data-more>さらに表示(残り ${ul.length-useN}件)</button>`:''}</div>`:''}
   ${!kids.length&&!use.length?'<div class="below"><h3>派生先と、これを使うレシピはデータにありません</h3></div>':''}`;
