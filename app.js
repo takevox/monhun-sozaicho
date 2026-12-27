@@ -226,14 +226,14 @@ function perf(d){
   return h+`<p class="mut">${LANG=='en'?'日本語名: '+esc(d.j):'英語名: '+esc(d.e)}</p>`;
 }
 function effect(d){
-  let h='';
+  let h='';const note=d.fx||d.sk||d.bo||d.el||d.es;
   if(d.fx)h+=`<h3>使った時の効果</h3><p>${esc(d.fx)}</p>`;
   if(d.sk)h+='<h3>スキル</h3>'+d.sk.map(s=>skill(s,`Lv${s[1]} / 最大${SK[s[0]].l}`)).join('');
   if(d.bo)h+=`<h3>シリーズスキル「${esc(pl(d.bo.n))}」</h3>`+d.bo.s.map(s=>skill(s,s[1]+'か所の装備で発動')).join('');
   if(d.el)h+=`<h3>武器の属性</h3><p>${d.el.map(e=>EL.includes(e[0])?`${e[0]}: 当てるたびに${e[0]}属性の追加ダメージ`:e[0]=='爆破'?'爆破: 蓄積すると爆発して追加ダメージ':`${e[0]}: 蓄積するとモンスターを${e[0]}状態にする`).join('<br>')}</p>`;
   if(d.es)h+=`<h3>龍封力 ${d.es}</h3><p>古龍がまとう力を抑える効果です。大きいほど起こりやすくなります。</p>`;
   if(!h)h=d.g=='e'?'<p>追加のスキルや効果はありません。</p>':`<p>使用効果はありません。${USE[d.id]?`${USE[d.id].length}件のレシピで素材になります。`:'換金や交換などに使います。'}</p>`;
-  return h;
+  return h+(note?'<p class="rvn">効果の説明は要約です。詳しい内容は、<button class="lk" data-src="1">出典</button>のリンク先を確認してください。</p>':'');
 }
 const skill=(s,x)=>`<p><b>${esc(SK[s[0]].n)}</b> <span class="tag">${x}</span><br>${esc(SK[s[0]].t)}<br><button class="lk mut" data-sk="${s[0]}">このスキルが付く装備を探す</button></p>`;
 const pct=p=>p?p+'%':'率不明',pbar=p=>`<div class="bar"><i style="width:${p||0}%"></i></div>`;
@@ -257,7 +257,7 @@ const TABS=[['perf','性能'],['fx','効果'],['l','場所'],['q','クエスト'
 let RV={s:[],v:{}},rvOn=false; // rvOn=タブの代わりに評価を見せている
 const rev=d=>RV.v[d.id]||[];
 function reviews(d){
-  return`<p class="rvn">攻略サイトの評価を短く要約したものです。原文の引用ではありません。</p>`+rev(d).map(([i,good,bad])=>{const[s,t,u,day]=RV.s[i];return`<article class="rv"><header><span class="av" aria-hidden="true">${s=='ゲームエイト'?'G8':'GP'}</span><div><b>${esc(s)}</b><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a><small>記事の更新日: ${esc(day.replaceAll('-','/'))}</small></div></header><p class="bub">${esc(good)}</p>${bad?`<p class="bub ng"><b>気になる点</b>${esc(bad)}</p>`:''}</article>`}).join('');
+  return`<p class="rvn">攻略サイトの評価を短く要約したもので、原文の引用ではありません。詳しい内容は、それぞれのリンク先の記事を確認してください。</p>`+rev(d).map(([i,good,bad])=>{const[s,t,u,day]=RV.s[i];return`<article class="rv"><header><span class="av" aria-hidden="true">${s=='ゲームエイト'?'G8':'GP'}</span><div><b>${esc(s)}</b><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a><small>記事の更新日: ${esc(day.replaceAll('-','/'))}</small></div></header><p class="bub">${esc(good)}</p>${bad?`<p class="bub ng"><b>気になる点</b>${esc(bad)}</p>`:''}</article>`}).join('');
 }
 /* 評価の一覧: 選んでいる作品の評価を、武器種ごとにまとめて見せる。理由が書かれているものを先に並べる */
 function revOpen(){
@@ -268,7 +268,7 @@ function revOpen(){
 function revList(){
   const q=norm($('#rlq').value.trim()),k=$('#rlk').value,L=D.filter(d=>rev(d).length&&(!k||d.k==k)&&(!q||d.z.includes(q))),why=d=>rev(d).some(x=>!x[1].startsWith('一覧で')),by={};L.forEach(d=>(by[d.k]??=[]).push(d));
   $('#rln').textContent=`${L.length}件`;
-  $('#rlb').innerHTML=L.length?`<p class="rvn">攻略サイトの評価を短く要約したものです。原文の引用ではありません。</p>`+KG[0][2].filter(x=>by[x]).map(x=>`<section><h3>${x}<small>${by[x].length}件</small></h3>${by[x].sort((a,b)=>why(b)-why(a)||b.r-a.r).map(d=>`<article class="rli"><button data-rl="${d.id}" ${d==cur?'aria-current="true"':''}>${icon(d)}<span><b>${esc(d.n)}</b><small>レア${d.r}</small></span></button><div>${rev(d).map(([i,good,bad])=>`<div class="rlo"><p class="bub">${esc(good)}</p>${bad?`<p class="bub ng"><b>気になる点</b>${esc(bad)}</p>`:''}<p class="by"><a href="${esc(RV.s[i][2])}" target="_blank" rel="noopener">${esc(RV.s[i][0])}「${esc(RV.s[i][1])}」</a> ${esc(RV.s[i][3].replaceAll('-','/'))}更新</p></div>`).join('')}</div></article>`).join('')}</section>`).join(''):'<p class="rvn">条件に合う評価はありません。</p>';$('#rlb').scrollTop=0;
+  $('#rlb').innerHTML=L.length?`<p class="rvn">攻略サイトの評価を短く要約したもので、原文の引用ではありません。詳しい内容は、それぞれのリンク先の記事を確認してください。</p>`+KG[0][2].filter(x=>by[x]).map(x=>`<section><h3>${x}<small>${by[x].length}件</small></h3>${by[x].sort((a,b)=>why(b)-why(a)||b.r-a.r).map(d=>`<article class="rli"><button data-rl="${d.id}" ${d==cur?'aria-current="true"':''}>${icon(d)}<span><b>${esc(d.n)}</b><small>レア${d.r}</small></span></button><div>${rev(d).map(([i,good,bad])=>`<div class="rlo"><p class="bub">${esc(good)}</p>${bad?`<p class="bub ng"><b>気になる点</b>${esc(bad)}</p>`:''}<p class="by"><a href="${esc(RV.s[i][2])}" target="_blank" rel="noopener">${esc(RV.s[i][0])}「${esc(RV.s[i][1])}」</a> ${esc(RV.s[i][3].replaceAll('-','/'))}更新</p></div>`).join('')}</div></article>`).join('')}</section>`).join(''):'<p class="rvn">条件に合う評価はありません。</p>';$('#rlb').scrollTop=0;
 }
 function info(){
   const v=rev(cur).length;if(!v)rvOn=false;const n=k=>targets().reduce((a,t)=>a+(SRC[t]?.[k]?.length||0),0);
@@ -536,7 +536,7 @@ document.addEventListener('click',e=>{
   else if(s.cx){const c=$('#crumb');c.dataset.all=1;crumb();$('#crumb li:nth-child(3) button')?.focus({preventScroll:true})}
   else if(b.id=='lkbtn'){if(cur)linkOpen()}else if(b.id=='lkx')$('#lk').close();else if(b.id=='lkcp')linkCopy();
   else if(b.id=='rlbtn'){if(cur)revOpen()}else if(b.id=='rlx')$('#rl').close();else if(s.rl){$('#rl').close();go(s.rl);rvOn=true;info();view('mid')}
-  else if(b.id=='srcbtn')$('#src').showModal();else if(b.id=='srcx')$('#src').close();
+  else if(b.id=='srcbtn'||s.src)$('#src').showModal();else if(b.id=='srcx')$('#src').close();
   else if(b.id=='dir'){F.desc=!F.desc;refresh()}
   else if(b.id=='clear'||b.id=='clear2'){noCond();refresh();$('#flt summary').focus()}
 });
