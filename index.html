@@ -15,7 +15,7 @@
   <div class="hr">
   <div id="lang"></div>
   <button id="favbtn" aria-pressed="false" aria-label="お気に入りだけ表示"></button>
-  <button id="rlbtn" aria-haspopup="dialog" aria-label="評価の一覧"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14a2.5 2.5 0 0 1 2.5 2.5v8.5A2.5 2.5 0 0 1 19 17h-6.5L7 21.500V17H5a2.5 2.5 0 0 1-2.500-2.500V6A2.500 2.500 0 0 1 5 3.500z"/><path d="M7 8.500h10M7 12h6.500"/></svg><span>評価</span></button>
+  <button id="rlbtn" aria-haspopup="dialog" aria-label="評価の記事"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14a2.5 2.5 0 0 1 2.5 2.5v8.5A2.5 2.5 0 0 1 19 17h-6.5L7 21.500V17H5a2.5 2.5 0 0 1-2.500-2.500V6A2.500 2.500 0 0 1 5 3.500z"/><path d="M7 8.500h10M7 12h6.500"/></svg><span>評価</span></button>
   <button id="srcbtn" aria-haspopup="dialog">出典</button></div>
   <button class="pane" data-v="info" aria-expanded="false" aria-controls="info">詳細<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM14 4v16"/></svg></button>
   <button class="bg" id="mr" popovertarget="mrp" aria-label="詳細と資料のメニュー"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
@@ -54,12 +54,11 @@
   <label class="ck"><input type="checkbox" id="lko">スマホの幅では、詳細を開いた状態で表示する</label>
   <label for="lku">リンク</label><div class="lkc"><input id="lku" readonly><button id="lkcp">コピー</button></div><p id="lkm" role="status"></p>
   <p class="note" id="lkn"></p></div></dialog>
-<dialog id="rl" aria-labelledby="rlt"><header><h2 id="rlt">評価の一覧</h2><button id="rlx">閉じる</button></header>
-  <div class="rlc"><div><label for="rlq">名前</label><input id="rlq" type="search" autocomplete="off" placeholder="名前で検索"></div><div><label for="rlk">武器種</label><select id="rlk"></select></div><p id="rln" role="status"></p></div>
+<dialog id="rl" aria-labelledby="rlt"><header><h2 id="rlt">評価の記事</h2><button id="rlx">閉じる</button></header>
   <div id="rlb" tabindex="0" role="region" aria-label="評価"></div></dialog>
 <dialog id="src" aria-labelledby="srct"><div><header><h2 id="srct">出典と謝辞</h2><button id="srcx">閉じる</button></header>
-  <p class="day"><b>データの調査日: <time datetime="2026-12-27">2026年12月27日</time></b>この日に各出典から集めた内容です。ワールドの元データは2021年3月時点のものです。評価の元記事の更新日は、記事ごとに異なります。</p>
-  <p>評価、スキルやアイテムの効果などの説明は、短くまとめた要約です。詳しい内容や最新の情報は、リンク先を確認してください。</p>
+  <p class="day"><b>データの調査日: <time datetime="2026-12-27">2026年12月27日</time></b>この日に各出典から集めた内容です。ワールドの元データは2021年3月時点のものです。</p>
+  <p>スキルやアイテムの効果などの説明は、短くまとめた要約です。詳しい内容や最新の情報は、リンク先を確認してください。評価は、攻略サイトの記事へのリンクだけを載せています。</p>
   <h3>ワイルズ: アイテム、レシピ、性能、クエスト、モンスター</h3><ul><li><a href="https://docs.wilds.mhdb.io/" target="_blank" rel="noopener">MHDB Wilds API(LartTyler)</a></li><li><a href="data/wilds/LICENSE.txt" target="_blank">ワイルズのデータの権利表記(GPL-3.0)</a></li></ul>
   <h3>ライズ: アイテム、レシピ、性能、クエスト、採集場所の座標</h3><ul><li><a href="https://mhrise.mhrice.info/" target="_blank" rel="noopener">MHRice(公開データ)</a></li><li><a href="https://github.com/wwylele/mhrice" target="_blank" rel="noopener">mhrice(wwylele、MIT / Apache-2.0)</a></li><li><a href="data/rise/LICENSE.txt" target="_blank">ライズのデータの権利表記(MIT)</a></li></ul>
   <h3>ワールド: アイテム、レシピ、性能、入手先</h3><ul><li><a href="https://github.com/gatheringhallstudios/MHWorldData" target="_blank" rel="noopener">MHWorldData(MITライセンス、2021年3月時点)</a></li></ul>
@@ -67,11 +66,11 @@
   <h3>ワールド: マップの階層</h3><ul><li><a href="https://gamewith.net/monsterhunterworld-iceborne/article/show/10954" target="_blank" rel="noopener">GameWith 古代樹の森</a></li><li><a href="https://gamewith.net/monsterhunterworld-iceborne/article/show/10956" target="_blank" rel="noopener">GameWith 大蟻塚の荒地</a></li><li><a href="https://gamewith.net/monsterhunterworld-iceborne/article/show/11085" target="_blank" rel="noopener">GameWith 龍結晶の地</a></li><li><a href="https://gamewith.net/monsterhunterworld-iceborne/article/show/10949" target="_blank" rel="noopener">GameWith 渡りの凍て地</a></li><li><a href="https://www.gamestunnel.com/377/monster-hunter-world-map/" target="_blank" rel="noopener">GamesTunnel フィールドの階層数</a></li></ul>
   <h3>ワールド: 元データにない日本語名と、二重登録の確認</h3><ul><li><a href="http://mhwg.org/" target="_blank" rel="noopener">モンハンワールド攻略レシピ</a></li><li><a href="https://game8.jp/mhw/353132" target="_blank" rel="noopener">ゲームエイト ミラボレアス武器一覧</a></li><li><a href="https://game8.jp/mhw/172989" target="_blank" rel="noopener">ゲームエイト 全アイテム一覧</a></li><li><a href="https://altema.jp/mhw/monsterbuki/99" target="_blank" rel="noopener">アルテマ ミラボレアス武器一覧</a></li><li><a href="https://altema.jp/mhw/mapitiran" target="_blank" rel="noopener">アルテマ マップ一覧</a></li></ul>
   <h3>DLC・購入特典、イベント限定の判別</h3><ul><li><a href="https://game8.jp/mhwilds/674407" target="_blank" rel="noopener">ゲームエイト ワイルズ イベントクエスト一覧</a></li><li><a href="https://game8.jp/mhwilds/672122" target="_blank" rel="noopener">ゲームエイト ワイルズ 早期購入特典</a></li><li><a href="https://gamepedia.jp/mh-wilds/archives/1438" target="_blank" rel="noopener">ゲームペディア ワイルズ DLC</a></li><li><a href="https://gamepedia.jp/mh-rise/archives/23026" target="_blank" rel="noopener">ゲームペディア サンブレイク イベントクエスト</a></li><li><a href="https://volx.jp/mhw-yoyakutokuten-uketori" target="_blank" rel="noopener">VOLX ワールド 予約特典</a></li><li><a href="https://game8.jp/mhw/199907" target="_blank" rel="noopener">ゲームエイト ワールド イベントクエスト</a></li></ul><p class="mut">ライズの収録DLCは、mhriceの公開データにあるDLCの一覧によるものです。入手先のデータとこれらの記事をもとに、制作者が判別しました。どの作り方でも限定の素材が必要な装備だけに印を付けています。後から配信の形が変わったものは、実際と違うことがあります。</p>
-  <h3>「評価」の要約の元記事</h3><ul><li><a href="https://game8.jp/mhwilds" target="_blank" rel="noopener">ゲームエイト ワイルズ</a></li><li><a href="https://game8.jp/mhrise" target="_blank" rel="noopener">ゲームエイト ライズ・サンブレイク</a></li><li><a href="https://game8.jp/mhw" target="_blank" rel="noopener">ゲームエイト ワールド・アイスボーン</a></li><li><a href="https://gamepedia.jp/mh-rise/archives/12997" target="_blank" rel="noopener">ゲームペディア ライズ最強武器ランキング</a></li></ul><p class="mut">評価は要約です。詳しい内容は、リンク先の記事を確認してください。それぞれの記事へのリンクと更新日は、詳細の名前の右端にある吹き出しから見られます。</p>
+  <h3>「評価」からリンクしているサイト</h3><ul><li><a href="https://game8.jp/mhwilds" target="_blank" rel="noopener">ゲームエイト ワイルズ</a></li><li><a href="https://game8.jp/mhrise" target="_blank" rel="noopener">ゲームエイト ライズ・サンブレイク</a></li><li><a href="https://game8.jp/mhw" target="_blank" rel="noopener">ゲームエイト ワールド・アイスボーン</a></li><li><a href="https://gamepedia.jp/mh-rise/archives/12997" target="_blank" rel="noopener">ゲームペディア ライズ最強武器ランキング</a></li></ul><p class="mut">記事の内容は載せていません。武器種ごとの記事へのリンクは、「評価」から開けます。</p>
   <h3>謝辞</h3>
   <p class="thx">「モンスターハンター」シリーズを生み出し、クエスト情報を公開している株式会社カプコンに、心より感謝します。</p>
   <p class="thx">膨大なゲームデータを整理し、使える形で公開しているMHWorldData、MHDB Wilds API、MHRiceの作者と協力者の皆さまに感謝します。この資料の大部分は、その成果に支えられています。</p>
-  <p class="thx">マップ、名称、評価で参考にした、GameWith、GamesTunnel、アルテマ、ゲームエイト、ゲームペディア、モンハンワールド攻略レシピの運営者と執筆者の皆さまにも感謝します。</p>
+  <p class="thx">マップ、名称、限定品の判別で参考にした、または評価の記事へリンクしている、GameWith、GamesTunnel、アルテマ、ゲームエイト、ゲームペディア、モンハンワールド攻略レシピの運営者と執筆者の皆さまにも感謝します。</p>
   <p class="mut">上記の各社・各サイトとの提携や、公認を受けたものではありません。</p>
   <p class="mut">個人が作った非公式の資料です。スキルやアイテムの効果は独自の要約、マップは独自の模式図です。ゲームの権利は株式会社カプコンにあります。</p>
   <p class="thx own">このツールの制作者はモンスターハンター初心者です。そのため、データに間違いがある可能性があります。気づいたら直すかもしれません。</p></div></dialog>

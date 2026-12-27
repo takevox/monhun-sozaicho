@@ -142,7 +142,7 @@ const noCond=()=>{Object.assign(F,{q:'',kind:'',rare:'',lim:'',dlc:'',mats:[],sk
 const DIR={id:['図鑑順','逆順'],get name(){return LANG=='en'?['A→Z','Z→A']:['あ→ん','ん→あ']}};
 function rows(){
   const b=$('#rows'),a=Math.max(0,(b.scrollTop/52|0)-4),n=(b.clientHeight/52|0)+10;
-  $('#pad').innerHTML=shown.slice(a,a+n).map((d,i)=>`<div class="row" style="top:${(a+i)*52}px" aria-current="${d.gk==cur?.gk}"><button class="rowb" data-go="${d.id}">${icon(d)}<span><b>${isF(d.id)?'<i class="fm" title="お気に入り">★</i>':''}${esc(d.n)}</b><small>${gb(d)}${esc(d.k)}${d.r?'・レア'+d.r:''}${d.u?'・'+cond(d.u):''}${vers(d).length>1?'・性能違い'+vers(d).length+'種':''}${rev(d).length?'・評価':''}${MQ.has(d.id)&&!(F.qn&&d.z.includes(norm(F.q)))?'・素材: '+esc(I[MQ.get(d.id)].n):''}${F.g=='t'&&AT.has(d.id)?'・'+esc(why(d.id)):''}</small></span><em>${esc(side(d))}</em></button>${F.g=='s'?`<button class="eye star" data-fv="${d.id}" aria-pressed="true" aria-label="${esc(d.n)}をお気に入りから外す">${STAR}</button>`:`<button class="eye" data-tr="${d.id}" aria-pressed="${isT(d.id)}"${AT.has(d.id)?' data-auto':''} title="${esc(!isT(d.id)&&AT.has(d.id)?'追跡中の装備の素材: '+why(d.id):'')}" aria-label="${esc(d.n)}を${isT(d.id)?'追跡リストから外す':AT.has(d.id)?'単独でも追跡する(装備の素材として追跡中)':'追跡リストに入れる'}">${EYE}</button>`}</div>`).join('')||(`<p>${F.g=='s'&&!fl().length?'お気に入りはまだありません。項目を開いて、名前の横の星を押すと、ここに並びます。':F.g=='t'&&!tl().length?'追跡リストは空です。項目を開いて「追跡する」を押すと、ここに並びます。':'条件に合う項目がありません。'}</p>`+(F.g=='t'&&!tl().length||F.g=='s'&&!fl().length||!$('#chips button')?'':'<button id="clear2">条件をすべて解除</button>'));if(!shown.length)$('#pad').innerHTML=`<div class="none">${$('#pad').innerHTML}</div>`;
+  $('#pad').innerHTML=shown.slice(a,a+n).map((d,i)=>`<div class="row" style="top:${(a+i)*52}px" aria-current="${d.gk==cur?.gk}"><button class="rowb" data-go="${d.id}">${icon(d)}<span><b>${isF(d.id)?'<i class="fm" title="お気に入り">★</i>':''}${esc(d.n)}</b><small>${gb(d)}${esc(d.k)}${d.r?'・レア'+d.r:''}${d.u?'・'+cond(d.u):''}${vers(d).length>1?'・性能違い'+vers(d).length+'種':''}${MQ.has(d.id)&&!(F.qn&&d.z.includes(norm(F.q)))?'・素材: '+esc(I[MQ.get(d.id)].n):''}${F.g=='t'&&AT.has(d.id)?'・'+esc(why(d.id)):''}</small></span><em>${esc(side(d))}</em></button>${F.g=='s'?`<button class="eye star" data-fv="${d.id}" aria-pressed="true" aria-label="${esc(d.n)}をお気に入りから外す">${STAR}</button>`:`<button class="eye" data-tr="${d.id}" aria-pressed="${isT(d.id)}"${AT.has(d.id)?' data-auto':''} title="${esc(!isT(d.id)&&AT.has(d.id)?'追跡中の装備の素材: '+why(d.id):'')}" aria-label="${esc(d.n)}を${isT(d.id)?'追跡リストから外す':AT.has(d.id)?'単独でも追跡する(装備の素材として追跡中)':'追跡リストに入れる'}">${EYE}</button>`}</div>`).join('')||(`<p>${F.g=='s'&&!fl().length?'お気に入りはまだありません。項目を開いて、名前の横の星を押すと、ここに並びます。':F.g=='t'&&!tl().length?'追跡リストは空です。項目を開いて「追跡する」を押すと、ここに並びます。':'条件に合う項目がありません。'}</p>`+(F.g=='t'&&!tl().length||F.g=='s'&&!fl().length||!$('#chips button')?'':'<button id="clear2">条件をすべて解除</button>'));if(!shown.length)$('#pad').innerHTML=`<div class="none">${$('#pad').innerHTML}</div>`;
 }
 function controls(){
   $$('#grp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==F.g));$('#favbtn').setAttribute('aria-pressed',F.g=='s');
@@ -253,26 +253,19 @@ function mons(l,n){
 }
 const quests=(l,n)=>`<table><tbody>${[...l].sort((a,b)=>b[2]-a[2]).slice(0,n).map(x=>{const q=QU[x[0]];return`<tr><td><b>${esc(q.n)}</b><br><span class="mut">${star(q)}・${esc(q.c)}・${q.t}${q.u?'・受注 '+cond(q.u):''}</span><br><button class="lk mut" data-place="${esc(q.l)}">${esc(pl(q.l))}</button>${q.m.length?'<span class="mut">: </span>'+[...new Set(q.m.map(m=>m[0]))].map(m=>`<button class="lk mut" data-mon="${m}">${esc(MO[m].n)}</button>`).join(' '):''}${pbar(x[2])}</td><td class="num">×${x[1]}</td><td class="num">${pct(x[2])}</td></tr>`}).join('')}</tbody></table>`;
 const TABS=[['perf','性能'],['fx','効果'],['l','場所'],['q','クエスト'],['m','モンスター']];
-/* 評価: 攻略サイトの評価を短く要約したもの。引用ではないので、必ず元の記事へのリンクと更新日を付ける */
-let RV={s:[],v:{}},rvOn=false; // rvOn=タブの代わりに評価を見せている
-const rev=d=>RV.v[d.id]||[];
-function reviews(d){
-  return`<p class="rvn">攻略サイトの評価を短く要約したもので、原文の引用ではありません。詳しい内容は、それぞれのリンク先の記事を確認してください。</p>`+rev(d).map(([i,good,bad])=>{const[s,t,u,day]=RV.s[i];return`<article class="rv"><header><span class="av" aria-hidden="true">${s=='ゲームエイト'?'G8':'GP'}</span><div><b>${esc(s)}</b><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a><small>記事の更新日: ${esc(day.replaceAll('-','/'))}</small></div></header><p class="bub">${esc(good)}</p>${bad?`<p class="bub ng"><b>気になる点</b>${esc(bad)}</p>`:''}</article>`}).join('');
-}
-/* 評価の一覧: 選んでいる作品の評価を、武器種ごとにまとめて見せる。理由が書かれているものを先に並べる */
+/* 評価: 攻略サイトの記事へのリンクだけを、武器種ごとに出す。記事の内容は、要約や言い換えも含めて載せない */
+let RV={},rvOn=false; // rvOn=タブの代わりに評価の記事を見せている
+const rev=d=>d.g=='e'&&RV[d.k]||[];
+const rvN='<p class="rvn">攻略サイトの記事へのリンクです。評価の内容は、リンク先で確認してください。</p>',rvL=l=>`<ul class="rvl">${l.map(([s,t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(t)}</b><small>${esc(s)}</small></a></li>`).join('')}</ul>`;
+const reviews=d=>rvN+`<h3>${esc(d.k)}の記事</h3>`+rvL(rev(d));
+/* 評価の一覧: 選んでいる作品の記事を、武器種ごとに並べる。今の項目の武器種を先頭にする */
 function revOpen(){
-  const c={};D.forEach(d=>{if(rev(d).length)c[d.k]=(c[d.k]||0)+1});
-  $('#rlt').textContent=`評価の一覧(${G.n})`;$('#rlq').value='';$('#rlk').innerHTML='<option value="">すべて</option>'+KG[0][2].filter(k=>c[k]).map(k=>`<option value="${k}">${k}(${c[k]})</option>`).join('');
-  if(c[cur?.k])$('#rlk').value=cur.k;revList();$('#rl').showModal();
-}
-function revList(){
-  const q=norm($('#rlq').value.trim()),k=$('#rlk').value,L=D.filter(d=>rev(d).length&&(!k||d.k==k)&&(!q||d.z.includes(q))),why=d=>rev(d).some(x=>!x[1].startsWith('一覧で')),by={};L.forEach(d=>(by[d.k]??=[]).push(d));
-  $('#rln').textContent=`${L.length}件`;
-  $('#rlb').innerHTML=L.length?`<p class="rvn">攻略サイトの評価を短く要約したもので、原文の引用ではありません。詳しい内容は、それぞれのリンク先の記事を確認してください。</p>`+KG[0][2].filter(x=>by[x]).map(x=>`<section><h3>${x}<small>${by[x].length}件</small></h3>${by[x].sort((a,b)=>why(b)-why(a)||b.r-a.r).map(d=>`<article class="rli"><button data-rl="${d.id}" ${d==cur?'aria-current="true"':''}>${icon(d)}<span><b>${esc(d.n)}</b><small>レア${d.r}</small></span></button><div>${rev(d).map(([i,good,bad])=>`<div class="rlo"><p class="bub">${esc(good)}</p>${bad?`<p class="bub ng"><b>気になる点</b>${esc(bad)}</p>`:''}<p class="by"><a href="${esc(RV.s[i][2])}" target="_blank" rel="noopener">${esc(RV.s[i][0])}「${esc(RV.s[i][1])}」</a> ${esc(RV.s[i][3].replaceAll('-','/'))}更新</p></div>`).join('')}</div></article>`).join('')}</section>`).join(''):'<p class="rvn">条件に合う評価はありません。</p>';$('#rlb').scrollTop=0;
+  const K=KG[0][2].filter(k=>RV[k]);if(RV[cur?.k])K.sort((a,b)=>(b==cur.k)-(a==cur.k));
+  $('#rlt').textContent=`評価の記事(${G.n})`;$('#rlb').innerHTML=rvN+K.map(k=>`<section><h3>${k}</h3>${rvL(RV[k])}</section>`).join('');$('#rl').showModal();$('#rlb').scrollTop=0;
 }
 function info(){
   const v=rev(cur).length;if(!v)rvOn=false;const n=k=>targets().reduce((a,t)=>a+(SRC[t]?.[k]?.length||0),0);
-  $('#ihead').innerHTML=`${icon(cur)}<div><b>${esc(cur.n)}</b><small>${esc(cur.k)}${cur.r?'・レア'+cur.r:''}の詳細</small></div><button id="rvb" ${v?`aria-pressed="${rvOn}" aria-label="評価を見る(${v}件)" title="評価 ${v}件"`:'disabled aria-label="評価はまだありません" title="評価はまだありません"'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14a2.5 2.5 0 0 1 2.5 2.5v8.5A2.5 2.5 0 0 1 19 17h-6.5L7 21.5V17H5a2.5 2.5 0 0 1-2.5-2.5V6A2.5 2.5 0 0 1 5 3.5z"/><path class="ln" d="M7 8.5h10M7 12h6.5"/></svg></button>`;
+  $('#ihead').innerHTML=`${icon(cur)}<div><b>${esc(cur.n)}</b><small>${esc(cur.k)}${cur.r?'・レア'+cur.r:''}の詳細</small></div><button id="rvb" ${v?`aria-pressed="${rvOn}" aria-label="評価の記事を見る(${v}件)" title="評価の記事 ${v}件"`:'disabled aria-label="評価の記事はありません" title="評価の記事はありません"'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14a2.5 2.5 0 0 1 2.5 2.5v8.5A2.5 2.5 0 0 1 19 17h-6.5L7 21.5V17H5a2.5 2.5 0 0 1-2.5-2.5V6A2.5 2.5 0 0 1 5 3.5z"/><path class="ln" d="M7 8.5h10M7 12h6.5"/></svg></button>`;
   $('#tabs').innerHTML=TABS.map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${!rvOn&&tab==k}" tabindex="${tab==k?0:-1}" id="t-${k}" aria-controls="body"${k.length==1&&!n(k)?' class="no0"':''}>${t}${k.length==1&&n(k)?`<small>${n(k)}</small>`:''}</button>`).join('');
   $('#body').innerHTML=rvOn?reviews(cur):tab=='perf'?perf(cur):tab=='fx'?effect(cur):tab=='l'?srcTab('l',locs,'採集できる場所はデータにありません。'):tab=='q'?srcTab('q',quests,'報酬になるクエストはデータにありません。'):srcTab('m',mons,'落とすモンスターはデータにありません。');
   $('#body').scrollTop=0;$('#body').setAttribute('aria-labelledby',rvOn?'rvb':'t-'+tab);
@@ -535,7 +528,7 @@ document.addEventListener('click',e=>{
   else if(s.v)view($('main').dataset.view==s.v?'mid':s.v);
   else if(s.cx){const c=$('#crumb');c.dataset.all=1;crumb();$('#crumb li:nth-child(3) button')?.focus({preventScroll:true})}
   else if(b.id=='lkbtn'){if(cur)linkOpen()}else if(b.id=='lkx')$('#lk').close();else if(b.id=='lkcp')linkCopy();
-  else if(b.id=='rlbtn'){if(cur)revOpen()}else if(b.id=='rlx')$('#rl').close();else if(s.rl){$('#rl').close();go(s.rl);rvOn=true;info();view('mid')}
+  else if(b.id=='rlbtn'){if(cur)revOpen()}else if(b.id=='rlx')$('#rl').close()
   else if(b.id=='srcbtn'||s.src)$('#src').showModal();else if(b.id=='srcx')$('#src').close();
   else if(b.id=='dir'){F.desc=!F.desc;refresh()}
   else if(b.id=='clear'||b.id=='clear2'){noCond();refresh();$('#flt summary').focus()}
@@ -544,7 +537,6 @@ document.addEventListener('change',e=>{const i=e.target.id;
   if(['rare','lim','dlc','skill','elem','sort'].includes(i)){F[i]=e.target.value;if(i=='sort')F.desc=!['id','name','nm'].includes(F.sort);refresh()}
   if(i=='setfl'){const k=FI[mp.f].k;(myFl[k]??={})[mp.area]=+e.target.value;try{localStorage.setItem('mhw-floors',JSON.stringify(myFl))}catch{}map()}});
 $('#scrim').addEventListener('click',()=>view('mid'));
-$('#rlq').addEventListener('input',revList);$('#rlk').addEventListener('change',revList);
 $('#lk').addEventListener('click',e=>{if(e.target.id=='lk')e.target.close()});$('#lko').addEventListener('change',()=>{$('#lku').value=linkNow();$('#lkm').textContent=''});$('#lku').addEventListener('focus',e=>e.target.select());
 $('#rl').addEventListener('click',e=>{if(e.target.id=='rl')e.target.close()});
 $('#src').addEventListener('click',e=>{if(e.target.id=='src')e.target.close()});
@@ -570,7 +562,7 @@ const fetchGame=g=>BOX[g]??=Promise.all(['items','sources','skills','monsters','
 const LSEG='<div class="seg" role="group" aria-label="名前の表記"><button data-lang="ja">日本語</button><button data-lang="en">English</button></div>';
 /* 幅360px未満では、左右のボタンをそれぞれ1つのメニューにまとめる。中身は、隠れている元のボタンをそのまま押す */
 const MENU={mlp:()=>[['.pane[data-v=list]',$('main').dataset.view=='list'?'一覧を閉じる':'一覧を開く'],['#favbtn',F.g=='s'?'お気に入りだけの表示をやめる':`お気に入りだけ表示(${fl().filter(x=>I[x]).length}件)`]],
-  mrp:()=>[['.pane[data-v=info]',$('main').dataset.view=='info'?'詳細を閉じる':'詳細を開く'],['#rlbtn','評価の一覧'],['#srcbtn','出典と謝辞']]};
+  mrp:()=>[['.pane[data-v=info]',$('main').dataset.view=='info'?'詳細を閉じる':'詳細を開く'],['#rlbtn','評価の記事'],['#srcbtn','出典と謝辞']]};
 Object.keys(MENU).forEach(k=>$('#'+k).addEventListener('beforetoggle',e=>{if(e.newState=='open'){$('#'+k).innerHTML=MENU[k]().map(([q,t])=>`<button data-px="${esc(q)}">${t}</button>`).join('')+(k=='mrp'?`<div class="lg"><span>名前の表記</span>${LSEG}</div>`:'');langUI()}}));
 function gameUI(){
   $('#game').innerHTML=`<b>${G.n}</b><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;$('#game').setAttribute('aria-label','作品を選ぶ(今は'+G.n+')');

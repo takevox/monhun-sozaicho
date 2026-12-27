@@ -14,9 +14,9 @@
 | `data/wilds/*.json` | ワイルズ | [MHDB Wilds API](https://docs.wilds.mhdb.io/) / [mhdb-wilds-data](https://github.com/LartTyler/mhdb-wilds-data) (LartTyler) | GPL-3.0(変換後のJSONもGPL-3.0) | [data/wilds/LICENSE.txt](data/wilds/LICENSE.txt) |
 | `data/rise/*.json` | ライズ:サンブレイク | [mhrice](https://github.com/wwylele/mhrice) / [MHRice](https://mhrise.mhrice.info/) (Copyright (c) 2021 Weiyi Wang) | MIT(元はMIT または Apache-2.0) | [data/rise/LICENSE.txt](data/rise/LICENSE.txt) |
 
-各フォルダーの `reviews.json` は、下の「評価」の記事をもとにした独自の要約で、上の元データには含まれません。
+各フォルダーの `reviews.json` は、下の「評価」の記事へのリンクの一覧で、上の元データには含まれません。
 
-変換に使ったスクリプトは `build.py`(ワールド)、`build_wilds.py`(ワイルズ)、`build_rise.py`(ライズ)、`build_limit.py`(DLC・イベント限定の判別)、`build_reviews.py`(評価)です。データの調査日は2026年12月27日です。
+変換に使ったスクリプトは `build.py`(ワールド)、`build_wilds.py`(ワイルズ)、`build_rise.py`(ライズ)、`build_limit.py`(DLC・イベント限定の判別)です。データの調査日は2026年12月27日です。
 
 ## 2. 参考にした情報
 
@@ -26,7 +26,7 @@
 - マップの階層(ワールド): GameWith [古代樹の森](https://gamewith.net/monsterhunterworld-iceborne/article/show/10954)、[大蟻塚の荒地](https://gamewith.net/monsterhunterworld-iceborne/article/show/10956)、[龍結晶の地](https://gamewith.net/monsterhunterworld-iceborne/article/show/11085)、[渡りの凍て地](https://gamewith.net/monsterhunterworld-iceborne/article/show/10949)、[GamesTunnel](https://www.gamestunnel.com/377/monster-hunter-world-map/)
 - 日本語名の確認(ワールド): [モンハンワールド攻略レシピ](http://mhwg.org/)、ゲームエイト [ミラボレアス武器一覧](https://game8.jp/mhw/353132)、[全アイテム一覧](https://game8.jp/mhw/172989)、アルテマ [ミラボレアス武器一覧](https://altema.jp/mhw/monsterbuki/99)、[マップ一覧](https://altema.jp/mhw/mapitiran)
 - DLC・イベント限定の判別: ゲームエイト [ワイルズのイベントクエスト](https://game8.jp/mhwilds/674407)、[ワイルズの早期購入特典](https://game8.jp/mhwilds/672122)、[ワールドのイベントクエスト](https://game8.jp/mhw/199907)、ゲームペディア [ワイルズのDLC](https://gamepedia.jp/mh-wilds/archives/1438)、[サンブレイクのイベントクエスト](https://gamepedia.jp/mh-rise/archives/23026)、VOLX [ワールドの予約特典](https://volx.jp/mhw-yoyakutokuten-uketori)
-- 評価: ゲームエイト [ワイルズ](https://game8.jp/mhwilds)、[ライズ・サンブレイク](https://game8.jp/mhrise)、[ワールド・アイスボーン](https://game8.jp/mhw)、ゲームペディア [ライズ最強武器ランキング](https://gamepedia.jp/mh-rise/archives/12997)。独自の要約で、記事ごとのリンクと更新日は画面の「評価」に載せています。詳しい内容は、リンク先の記事を確認してください。
+- 評価: ゲームエイト [ワイルズ](https://game8.jp/mhwilds)、[ライズ・サンブレイク](https://game8.jp/mhrise)、[ワールド・アイスボーン](https://game8.jp/mhw)、ゲームペディア [ライズ最強武器ランキング](https://gamepedia.jp/mh-rise/archives/12997)。記事へのリンクだけを載せ、内容の転載や要約はしていません。
 
 ## 3. フォント
 
@@ -41,7 +41,7 @@
 
 - 画面とコード: `index.html`、`app.css`、`app.js`(アイコンと模式マップを含む)
 - 変換スクリプト: `*.py`
-- 独自の要約と文書: `reviews/`、各フォルダーの `reviews.json`、`DESIGN.md`
+- 文書とリンクの一覧: 各フォルダーの `reviews.json`、`DESIGN.md`
 
 次のものは、このMIT Licenseの対象外です。
 
