@@ -79,4 +79,4 @@ SOFTWARE.
 
 ## 6. 正確さについて
 
-データに間違いがある可能性があり、内容の正確さは保証しません。
+データに間違いがある可能性があり、内容の正確さは保証しません。お気づきの点は、[Issue](https://github.com/takevox/monhun-sozaicho/issues)や[プルリクエスト](https://github.com/takevox/monhun-sozaicho/pulls)で指摘していただけたら嬉しいです。

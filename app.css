@@ -215,3 +215,11 @@ main:not([data-view=mid]){z-index:2}#mode{width:calc(100% - 32px)}#mode button{m
 .card>header h2{overflow-wrap:anywhere}.card #fbtn{margin-inline-end:-8px}
 .sd{display:flex;margin:16px -16px -16px;border-top:1px solid var(--ctl);border-radius:0 0 12px 12px;background:var(--band);overflow:hidden}.sd.sdx,.sd .ph{display:none}.sd button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:4px;font-size:14px;font-weight:500;line-height:1.25;white-space:nowrap}.sd button+button:not(.ph+button){border-inline-start:1px solid var(--line)}.sd button:hover:not(:disabled){background:var(--soft);color:var(--acc)}.sd button:focus-visible{outline-offset:-3px}.sd button:disabled{opacity:.4}.sd svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:640px){#recipe{scroll-padding-bottom:72px}.card>header{gap:8px}.card>header .ic{width:44px;height:44px}.card>header .ic svg{width:30px;height:30px}.card h2{font-size:20px}.sd,.sd.sdx{display:flex;position:sticky;bottom:-24px;z-index:2}.sd button,.sd .ph{flex-direction:column;display:flex;gap:2px;min-height:56px}.sd .ph+button{border-inline-start:1px solid var(--line)!important}}
+/* GitHubへのリンク: 収まる幅ではヘッダーに、幅が足りない時は作品のメニュー(幅360px未満は右のメニュー)に出す */
+#repo{display:flex;align-items:center;gap:4px;min-width:40px;min-height:40px;justify-content:center;padding:8px;border:1px solid var(--ctl);border-radius:8px;color:inherit;font-size:14px;text-decoration:none;white-space:nowrap}#repo:hover{border-color:var(--acc)}#repo svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rp{display:flex;align-items:center;min-height:48px;padding:8px 12px;border-radius:8px;color:inherit;font-size:16px;text-decoration:underline;text-underline-offset:3px}.rp:hover{background:var(--soft)}#games .rp{display:none}
+@media(max-width:1199px){#repo span{display:none}}
+@media(pointer:coarse){#repo{min-width:44px;min-height:44px}}
+@media(max-width:640px){#repo{display:none}#games .rp{display:flex}}
+@media(max-width:359px){#games .rp{display:none}}
+#src .own a{display:inline;border:0;padding:0;min-height:0;color:var(--acc);text-decoration:underline;text-underline-offset:3px}

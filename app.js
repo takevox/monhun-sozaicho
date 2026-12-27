@@ -559,14 +559,15 @@ const sizeWatch=new ResizeObserver(()=>{if(cur){crumb();wire();rows();if(!$('#tr
 /* 作品の読み込みと切り替え。一度読んだデータは残しておく */
 const BOX={},F0=JSON.stringify(F);let want='';
 const fetchGame=g=>BOX[g]??=Promise.all(['items','sources','skills','monsters','quests','fields','en','reviews'].map(async f=>{const r=await fetch(GAMES[g].dir+f+'.json');if(!r.ok)throw Error(f+' '+r.status);return r.json()})).catch(e=>{delete BOX[g];throw e});
+const REPO='<a class="rp" href="https://github.com/takevox/monhun-sozaicho" target="_blank" rel="noopener">GitHubのリポジトリを開く</a>';
 const LSEG='<div class="seg" role="group" aria-label="名前の表記"><button data-lang="ja">日本語</button><button data-lang="en">English</button></div>';
 /* 幅360px未満では、左右のボタンをそれぞれ1つのメニューにまとめる。中身は、隠れている元のボタンをそのまま押す */
 const MENU={mlp:()=>[['.pane[data-v=list]',$('main').dataset.view=='list'?'一覧を閉じる':'一覧を開く'],['#favbtn',F.g=='s'?'お気に入りだけの表示をやめる':`お気に入りだけ表示(${fl().filter(x=>I[x]).length}件)`]],
   mrp:()=>[['.pane[data-v=info]',$('main').dataset.view=='info'?'詳細を閉じる':'詳細を開く'],['#rlbtn','評価の記事'],['#srcbtn','出典と謝辞']]};
-Object.keys(MENU).forEach(k=>$('#'+k).addEventListener('beforetoggle',e=>{if(e.newState=='open'){$('#'+k).innerHTML=MENU[k]().map(([q,t])=>`<button data-px="${esc(q)}">${t}</button>`).join('')+(k=='mrp'?`<div class="lg"><span>名前の表記</span>${LSEG}</div>`:'');langUI()}}));
+Object.keys(MENU).forEach(k=>$('#'+k).addEventListener('beforetoggle',e=>{if(e.newState=='open'){$('#'+k).innerHTML=MENU[k]().map(([q,t])=>`<button data-px="${esc(q)}">${t}</button>`).join('')+(k=='mrp'?`${REPO}<div class="lg"><span>名前の表記</span>${LSEG}</div>`:'');langUI()}}));
 function gameUI(){
   $('#game').innerHTML=`<b>${G.n}</b><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;$('#game').setAttribute('aria-label','作品を選ぶ(今は'+G.n+')');
-  $('#games').innerHTML=Object.entries(GAMES).map(([k,x])=>`<button data-game="${k}" aria-current="${k==GAME}"><b>${x.n}</b><small>${x.sub}</small></button>`).join('')+'<div class="lg"><span>名前の表記</span>'+LSEG+'</div>';langUI();
+  $('#games').innerHTML=Object.entries(GAMES).map(([k,x])=>`<button data-game="${k}" aria-current="${k==GAME}"><b>${x.n}</b><small>${x.sub}</small></button>`).join('')+'<div class="lg"><span>名前の表記</span>'+LSEG+'</div>'+REPO;langUI();
 }
 async function load(g,h){
   want=g;$('#count').textContent=GAMES[g].n+'のデータを読み込んでいます';$('#game').setAttribute('aria-busy','true');
