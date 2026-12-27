@@ -1,4 +1,5 @@
 {
+const VER=document.currentScript?.src.match(/\?v=\w+/)?.[0]||''; // stamp.py が付ける版の印
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let RK={LR:'下位',HR:'上位',MR:'マスター'};
@@ -170,7 +171,7 @@ function recipe(){
   ${vers(d).length>1?`<div class="ver"><span id="verl">性能の違い</span><div class="seg" role="group" aria-labelledby="verl">${vers(d).map(x=>`<button data-go="${x.id}" aria-pressed="${x==d}">${verName(x,vers(d))}</button>`).join('')}</div></div>`:''}
   ${R.length>1?`<div class="seg" role="group" aria-label="レシピの切り替え">${R.map((x,i)=>`<button data-rec="${i}" aria-pressed="${i==rec}">${x.t}${R.filter(y=>y.t==x.t).length>1?' '+(i+1):''}</button>`).join('')}</div>`:''}
   ${r?`<section class="need"><h4>${r.t}に必要な素材一覧<span>${r.m.length}種${r.y>1?`・${r.y}個できる`:''}</span></h4>${r.m.map(m=>need(...m)).join('')}${r.c?pts(r.c):''}</section>`
-    :`<p>${esc(noRecipe(d))}</p>`}
+    :nt(esc(noRecipe(d)))}
   ${side3(d)}</article>
   ${kids.length?`<div class="below"><h3>派生先</h3><div class="nodes" id="down">${kids.map(k=>node(k)).join('')}</div></div>`:''}
   ${use.length?`<div class="below"><h3>これを素材にするもの ${use.length}件</h3><div class="filt" ${ks.length<2?'hidden':''}><button data-uk="" aria-pressed="${!useK}">すべて</button>${ks.map(k=>`<button data-uk="${esc(k)}" aria-pressed="${k==useK}">${esc(k)} ${use.filter(u=>I[u].k==k).length}</button>`).join('')}</div><div class="nodes" ${kids.length?'':'id="down"'}>${ul.slice(0,useN).map(u=>{const n=I[u].R.flatMap(x=>x.m).find(m=>m[0]==d.id);return node(u,` <b>×${n[1]}</b>`)}).join('')}</div>${ul.length>useN?`<button class="more" data-more>さらに表示(残り ${ul.length-useN}件)</button>`:''}</div>`:''}
@@ -203,6 +204,23 @@ function wire(){
 
 /* 情報 */
 const kv=a=>(a=a.filter(x=>x[1]!=null&&x[1]!=='')).length?`<table><tbody>${a.map(x=>`<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join('')}</tbody></table>`:'';
+// 注釈: データではない説明や「データなし」の知らせ。カードと見分けられるように、枠を付けず黄色系の背景で出す(エルデンリング版と同じ形)
+const nt=b=>`<div class="nt"><p>${b}</p></div>`;
+// 言葉の説明。詳細の見出しや表の項目名がこの言葉と同じなら、押すと説明を出す。すべて独自に書いた文
+const GL={"攻撃力": "ゲームの画面に出る攻撃力。武器の種類ごとに決まった倍率が掛かっているため、違う種類の武器とは比べられない。", "基礎": "武器の種類ごとの倍率を含まない攻撃力。違う種類の武器どうしを比べる時は、こちらを見る。", "会心率": "攻撃が会心になり、ダメージが増える確率。マイナスの時は、その確率でダメージが減る。", "防御力": "受けるダメージを減らす値。高いほど、ダメージが小さくなる。強化すると上がる。", "属性": "火・水・雷・氷・龍は、当てるたびに追加のダメージを与える。毒・麻痺・睡眠・爆破は、当てるたびに蓄積し、たまりきると効果が出る。", "龍封力": "古龍がまとう力を抑える効果。大きいほど起こりやすい。", "防御ボーナス": "この武器を装備している間、防御力に加わる値。", "斬れ味": "近接武器の刃の状態。よい色ほど与えるダメージが増え、攻撃がはじかれにくい。", "砲撃": "ガンランスの砲撃の型と強さ。型によって、得意な攻撃が変わる。", "ビン": "スラッシュアックスやチャージアックスが使うビンの種類。攻撃に加わる効果が変わる。", "装着できるビン": "弓に付けて、矢の威力や状態異常の効果を足す道具。", "ブレ": "撃った弾が、ねらった所からそれる度合い。", "猟虫ボーナス": "この操虫棍を使う時に、猟虫に加わる効果。", "猟虫Lv": "この操虫棍で使う猟虫のレベル。", "粉塵の効果": "猟虫が残す粉塵がはじけた時の効果。", "装填": "一度にこめられる弾の数。", "反動": "撃った後のすきの大きさ。小さいほど、次の行動に早く移れる。", "リロード": "弾をこめ直す速さ。", "移動撃ち": "歩きながら撃てるかどうか。", "移動装填": "歩きながら弾をこめられるかどうか。", "属性耐性": "火・水・雷・氷・龍の攻撃の受けにくさ。プラスなら受けるダメージが減り、マイナスなら増える。", "シリーズスキル": "同じシリーズの装備を、決まった数だけ身に着けると発動するスキル。", "スキル": "装備を身に着けている間に働く効果。同じスキルのレベルは、ほかの装備の分と合計される。", "付けられるスロット": "スロットは装備に空いた穴。穴の数字が、装飾品の数字以上なら付けられる。", "素材ポイント": "「○○素材」を何ポイント分と求められた時に、この素材1個が何ポイントになるか。", "ランク": "装備やクエストの段階。下位、上位の順に上がる。作品によっては、その上にマスターランク(G級)がある。", "レア度": "珍しさの目安。数字が大きいほど、先に進んでから手に入るものが多い。", "効きやすい属性": "データの弱点の値が、いちばん高い属性。", "確率": "1回の採集や報酬の枠で、これが出る確率。"};
+function terms(){
+  const seen=new Set;
+  for(const el of $$('#body :is(th,dt,h3)')){
+    const t=[...el.childNodes].find(n=>n.nodeType==3&&n.data.trim());if(!t)continue;
+    const w=t.data.trim(),k=w.replace(/[「(].*$/,'');if(!Object.hasOwn(GL,k)||seen.has(k))continue;seen.add(k);
+    const b=document.createElement('button');b.className='tm';b.dataset.term=k;b.setAttribute('aria-haspopup','dialog');b.textContent=k;t.replaceWith(b,w.slice(k.length));
+  }
+}
+function term(b){
+  const p=$('#gl'),k=b.dataset.term;$('#glt').textContent=k=='基礎'?'基礎攻撃力':k;$('#glb').textContent=GL[k];if(!p.matches(':popover-open'))p.showPopover();
+  const r=b.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;
+  p.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';p.style.top=(r.bottom+8+h>innerHeight&&r.top-h-8>=8?r.top-h-8:Math.max(8,Math.min(r.bottom+8,innerHeight-h-8)))+'px';
+}
 // 性能と効果のカード(エルデンリング版と同じ形)。tiles=見出しと大きな数値の組、pc=見出しと中身、sec=見出しの線、fc=名前・中身・下の操作
 const tiles=a=>`<dl class="tiles">${a.filter(x=>x).map(([t,v])=>`<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 const pc=(t,b)=>b?`<section class="pc"><h3>${t}</h3><div>${b}</div></section>`:'';
@@ -242,7 +260,7 @@ function perf(d){
   else if(d.tl)h=tiles([['効果時間',d.tl[0]+'秒'],['再使用まで',d.tl[1]+'秒']])+slots(d);
   else if(d.g=='e')h=pc('基本の情報',kv([['レア度',d.r],['付けられるスロット',d.js?`【${d.js}】${d.js<(GAME=='wilds'||d.jk?3:4)?'以上':''}`:null],['付けられる場所',d.jk],...ex,['スキル',d.sk?.map(s=>`${esc(SK[s[0]].n)} Lv${s[1]}`).join('、')]]));
   else h=pc('基本の情報',kv([['種類',esc(d.k)],['レア度',d.r],['所持できる数',d.carry]]))+pc('お金とポイント',kv([['買値',z(d.buy)],['売値',z(d.sell)],['調査ポイント',d.pt],['素材ポイント',d.cw?d.cw[0].map(esc).join('、')+' '+d.cw[1]+'pt':null]]));
-  if(d.u)h+=pc('解放条件 '+cond(d.u),`<p>${d.g=='e'?'必要素材か派生元に、このランクで受注できるイベントなどのクエストでしか手に入らない素材があります。':'この条件で受注できるイベントなどのクエストの報酬です。'}素材の入手先とCapcom公式のクエスト条件から求めた目安です。</p>`);
+  if(d.u)h+=pc('解放条件 '+cond(d.u),`<p>${d.g=='e'?'必要素材か派生元に、このランクで受注できるイベントなどのクエストでしか手に入らない素材があります。':'この条件で受注できるイベントなどのクエストの報酬です。'}</p>`)+nt('素材の入手先とCapcom公式のクエスト条件から求めた目安です。');
   return h+`<p class="mut">${LANG=='en'?'日本語名: '+esc(d.j):'英語名: '+esc(d.e)}</p>`;
 }
 function effect(d){
@@ -252,32 +270,37 @@ function effect(d){
   if(d.bo)h+=sec(`シリーズスキル「${esc(pl(d.bo.n))}」`,d.bo.s.map(s=>skill(d,s,s[1]+'か所の装備で発動')).join(''));
   if(d.el)h+=sec('武器の属性',d.el.map(e=>fc(esc(e[0]),e[1]??'',`<p>${EL.includes(e[0])?`当てるたびに${e[0]}属性の追加ダメージを与えます。`:e[0]=='爆破'?'蓄積すると爆発して、追加ダメージを与えます。':`蓄積すると、モンスターを${e[0]}状態にします。`}${d.eh?'属性解放のスキルが必要です。':''}</p>`,D.some(x=>x.gk!=d.gk&&x.el?.some(y=>y[0]==e[0]))?`<button data-el="${esc(e[0])}">この属性の武器を探す</button>`:'')).join(''));
   if(d.es)h+=sec('龍封力',fc('龍封力',d.es,'<p>古龍がまとう力を抑える効果です。大きいほど起こりやすくなります。</p>'));
-  if(!h)return fc('','',d.sk?'<p>付くスキルは、このデータに記載がありません。</p>':d.g=='e'?'<p>追加のスキルや効果はありません。</p>':`<p>使用効果はありません。${USE[d.id]?`${USE[d.id].length}件のレシピで素材になります。`:'換金や交換などに使います。'}</p>`);
-  return h+'<p class="rvn">効果の説明は要約です。詳しい内容は、<button class="lk" data-src="1">出典</button>のリンク先を確認してください。</p>';
+  if(!h)return nt(d.sk?'付くスキルは、このデータに記載がありません。':d.g=='e'?'追加のスキルや効果はありません。':`使用効果はありません。${USE[d.id]?`${USE[d.id].length}件のレシピで素材になります。`:'換金や交換などに使います。'}`);
+  return h+nt('効果の説明は要約です。詳しい内容は、<button class="lk" data-src="1">出典</button>のリンク先を確認してください。');
 }
 const hasSk=(d,k)=>d.sk?.some(s=>s[0]==k)||d.bo?.s.some(s=>s[0]==k);
 const skill=(d,s,x)=>fc(esc(SK[s[0]].n),x,`<p>${esc(SK[s[0]].t)}</p>`,D.some(y=>y.gk!=d.gk&&hasSk(y,s[0]))?`<button data-sk="${s[0]}">このスキルが付く装備を探す</button>`:'');
 const pct=p=>p?p+'%':'率不明',pbar=p=>`<div class="bar"><i style="width:${p||0}%"></i></div>`;
 const targets=()=>cur.g!='e'?[cur.id]:[...new Set((cur.R?.[rec]?.m||[]).map(m=>m[0]))];
 const rf=x=>!rank||!x||x==rank;
+// 場所・クエスト・モンスターのタブ。装備は必要素材ごとに分け、素材とアイテムは srcN 件ずつ出す
+let srcN=20,srcK='';
 function srcTab(key,fn,none){
-  const t=targets(),eq=cur.g=='e',lim=eq?6:9999;let h=`<div class="filt" role="group" aria-label="ランク"><button data-rk="" aria-pressed="${!rank}">全ランク</button>${Object.entries(RK).map(([k,v])=>`<button data-rk="${k}" aria-pressed="${rank==k}">${v}</button>`).join('')}</div>`;
-  if(eq&&t.length)h+='<p class="mut">必要素材ごとの入手先です。</p>';
-  let any=0;for(const id of t){const l=(SRC[id]?.[key]||[]).filter(x=>rf(key=='q'?QU[x[0]].r:key=='m'?x[1]:x[2])),a=fn(l,lim);if(eq)h+=`<h3>${link(id)}</h3>`;h+=l.length?a+(l.length>lim?`<p class="mut">ほか ${l.length-lim}件は素材を開くと見られます。</p>`:''):eq?`<p class="mut">${none}</p>`:'';any+=l.length}
-  return h+(any||(eq&&t.length)?'':`<p>${none}</p>`);
+  const t=targets(),eq=cur.g=='e',K=[cur.id,rec,key,rank].join();if(srcK!=K){srcK=K;srcN=20}const lim=eq?6:key=='q'?srcN:9999;
+  let h=`<div class="filt" role="group" aria-label="ランク"><button data-rk="" aria-pressed="${!rank}">全ランク</button>${Object.entries(RK).map(([k,v])=>`<button data-rk="${k}" aria-pressed="${rank==k}">${v}</button>`).join('')}</div>`;
+  const no=[];let any=0;if(eq&&t.length)h+=nt('必要素材ごとの入手先です。');
+  for(const id of t){const l=(SRC[id]?.[key]||[]).filter(x=>rf(key=='q'?QU[x[0]].r:key=='m'?x[1]:x[2]));if(!l.length){no.push(id);continue}any+=l.length;
+    h+=`<div data-mat="${id}">${eq?`<h3 class="ot">${link(id)}の入手先</h3>`:''}${fn(l,lim)}${l.length>lim?eq?nt(`ほか ${l.length-lim}件は、素材を開くと見られます。`):`<button class="more" data-srcn>さらに表示(残り ${l.length-lim}件)</button>`:''}</div>`}
+  return h+(!any?nt(none):no.length?nt(`${no.map(link).join('、')}は、${none}`):'');
 }
 const same=l=>{const m=new Map;l.forEach(x=>{const k=[x[0],x[1],x[3],x[4],x[5]].join();m.has(k)?m.get(k)[6].push(x[2]):m.set(k,[...x.slice(0,5),x[5],[x[2]]])});return[...m.values()]};
-const locs=(l,n)=>`<table><thead><tr><th>場所</th><th class="num">個数</th><th class="num">確率</th></tr></thead><tbody>${same(l).slice(0,n).map(x=>`<tr><td><button class="lk" data-place="${esc(x[0])}" data-area="${esc(x[1])}">${esc(pl(x[0]))} エリア${esc(x[1])}</button>${x[6].filter(Boolean).length?` <span class="tag">${x[6].length>=G.ranks.length?'全ランク':x[6].map(k=>RK[k]).join('・')}</span>`:''}</td><td class="num">${x[3]}${x[5]>1?`<br><span class="mut">${x[5]}か所</span>`:''}</td><td class="num">${pct(x[4])}</td></tr>`).join('')}</tbody></table>`;
-function mons(l,n){
-  const s=[...l].sort((a,b)=>b[4]-a[4]).slice(0,n),g=new Map;s.forEach(x=>g.has(x[0])?g.get(x[0]).push(x):g.set(x[0],[x]));
-  return [...g].map(([m,a])=>{const M=MO[m],w=M.w&&Math.max(...M.w);return`<button class="mon" data-mon="${m}">${esc(M.n)}<span>生息地を見る</span></button>${w?`<p class="mut">効きやすい属性: ${EL.filter((_,i)=>M.w[i]==w).join('・')}</p>`:''}<table><tbody>${a.map(x=>`<tr><td>${esc(x[2])} <span class="tag">${RK[x[1]]}</span>${pbar(x[4])}</td><td class="num">×${x[3]}</td><td class="num">${pct(x[4])}</td></tr>`).join('')}</tbody></table>`}).join('');
-}
-const quests=(l,n)=>`<table><tbody>${[...l].sort((a,b)=>b[2]-a[2]).slice(0,n).map(x=>{const q=QU[x[0]];return`<tr><td><b>${esc(q.n)}</b><br><span class="mut">${star(q)}・${esc(q.c)}・${q.t}${q.u?'・受注 '+cond(q.u):''}</span><br><button class="lk mut" data-place="${esc(q.l)}">${esc(pl(q.l))}</button>${q.m.length?'<span class="mut">: </span>'+[...new Set(q.m.map(m=>m[0]))].map(m=>`<button class="lk mut" data-mon="${m}">${esc(MO[m].n)}</button>`).join(' '):''}${pbar(x[2])}</td><td class="num">×${x[1]}</td><td class="num">${pct(x[2])}</td></tr>`}).join('')}</tbody></table>`;
+const by=(l,f)=>{const g=new Map;l.forEach(x=>{const k=f(x);(g.get(k)||g.set(k,[]).get(k)).push(x)});return[...g]};
+// 場所: フィールドごとに1枚のカードにまとめ、エリアを行にする
+const locs=(l,n)=>by(same(l).slice(0,n),x=>x[0]).map(([p,a])=>fc(esc(pl(p)),'',`<table class="gt"><thead><tr><th>エリア</th><th class="num">個数</th><th class="num">確率</th></tr></thead><tbody>${a.map(x=>`<tr><td><button class="lk" data-place="${esc(p)}" data-area="${esc(x[1])}">エリア${esc(x[1])}</button>${x[6].filter(Boolean).length?` <span class="tag">${x[6].length>=G.ranks.length?'全ランク':x[6].map(k=>RK[k]).join('・')}</span>`:''}</td><td class="num">${x[3]}${x[5]>1?`<br><span class="mut">${x[5]}か所</span>`:''}</td><td class="num">${pct(x[4])}</td></tr>`).join('')}</tbody></table>`,`<button data-place="${esc(p)}" data-gather>マップで見る</button>`)).join('');
+// モンスター: 1体を1枚のカードにし、手に入れ方を行にする
+const mons=(l,n)=>by([...l].sort((a,b)=>b[4]-a[4]).slice(0,n),x=>x[0]).map(([m,a])=>{const M=MO[m],w=M.w&&Math.max(...M.w);return fc(esc(M.n),'',(w?kv([['効きやすい属性',EL.filter((_,i)=>M.w[i]==w).join('・')]]):'')+`<table class="gt"><thead><tr><th>手に入れ方</th><th class="num">個数</th><th class="num">確率</th></tr></thead><tbody>${a.map(x=>`<tr><td>${esc(x[2])} <span class="tag">${RK[x[1]]}</span>${pbar(x[4])}</td><td class="num">×${x[3]}</td><td class="num">${pct(x[4])}</td></tr>`).join('')}</tbody></table>`,`<button class="mon" data-mon="${m}">生息地をマップで見る</button>`)}).join('');
+// クエスト: 1件を1枚のカードにし、個数と確率は見出しの端に出す
+const quests=(l,n)=>[...l].sort((a,b)=>b[2]-a[2]).slice(0,n).map(x=>{const q=QU[x[0]];return fc(esc(q.n),`×${x[1]}　${pct(x[2])}`,`${pbar(x[2])}<p>${star(q)}・${esc(q.c)}・${q.t}${q.u?'・受注 '+cond(q.u):''}</p>`,`<button data-place="${esc(q.l)}">${esc(pl(q.l))}</button>`+[...new Set(q.m.map(m=>m[0]))].map(m=>`<button data-mon="${m}">${esc(MO[m].n)}</button>`).join(''))}).join('');
 const TABS=[['perf','性能'],['fx','効果'],['l','場所'],['q','クエスト'],['m','モンスター']];
 /* 評価: 攻略サイトの記事へのリンクだけを、武器種ごとに出す。記事の内容は、要約や言い換えも含めて載せない */
 let RV={},rvOn=false; // rvOn=タブの代わりに評価の記事を見せている
 const rev=d=>d.g=='e'&&RV[d.k]||[];
-const rvN='<p class="rvn">攻略サイトの記事へのリンクです。評価の内容は、リンク先で確認してください。</p>',rvL=l=>`<ul class="rvl">${l.map(([s,t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(t)}</b><small>${esc(s)}</small></a></li>`).join('')}</ul>`;
+const rvN=nt('攻略サイトの記事へのリンクです。評価の内容は、リンク先で確認してください。'),rvL=l=>`<ul class="rvl">${l.map(([s,t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(t)}</b><small>${esc(s)}</small></a></li>`).join('')}</ul>`;
 const reviews=d=>rvN+`<h3>${esc(d.k)}の記事</h3>`+rvL(rev(d));
 /* 評価の一覧: 選んでいる作品の記事を、武器種ごとに並べる。今の項目の武器種を先頭にする */
 function revOpen(){
@@ -289,6 +312,7 @@ function info(){
   $('#ihead').innerHTML=`${icon(cur)}<div><b>${esc(cur.n)}</b><small>${esc(cur.k)}${cur.r?'・レア'+cur.r:''}の詳細</small></div><button id="rvb" ${v?`aria-pressed="${rvOn}" aria-label="評価の記事を見る(${v}件)" title="評価の記事 ${v}件"`:'disabled aria-label="評価の記事はありません" title="評価の記事はありません"'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14a2.5 2.5 0 0 1 2.5 2.5v8.5A2.5 2.5 0 0 1 19 17h-6.5L7 21.5V17H5a2.5 2.5 0 0 1-2.5-2.5V6A2.5 2.5 0 0 1 5 3.5z"/><path class="ln" d="M7 8.5h10M7 12h6.5"/></svg></button>`;
   $('#tabs').innerHTML=TABS.map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${!rvOn&&tab==k}" tabindex="${tab==k?0:-1}" id="t-${k}" aria-controls="body"${k.length==1&&!n(k)?' class="no0"':''}>${t}${k.length==1&&n(k)?`<small>${n(k)}</small>`:''}</button>`).join('');
   $('#body').innerHTML=rvOn?reviews(cur):tab=='perf'?perf(cur):tab=='fx'?effect(cur):tab=='l'?srcTab('l',locs,'採集できる場所はデータにありません。'):tab=='q'?srcTab('q',quests,'報酬になるクエストはデータにありません。'):srcTab('m',mons,'落とすモンスターはデータにありません。');
+  terms();$('#gl').hidePopover();
   $('#body').scrollTop=0;$('#body').setAttribute('aria-labelledby',rvOn?'rvb':'t-'+tab);
 }
 
@@ -457,7 +481,9 @@ function track(){
 function mode(m){
   $('#mode [data-m=map]').hidden=m!='map'&&!subjects().length;$('#track').hidden=m!='track';$('#tree').hidden=m!='tree';$('#mode [data-m=tree]').hidden=m!='tree'&&!hasTree();$('#recipe').hidden=m!='recipe';$('#map').hidden=m!='map';$$('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m));crumb();m=='tree'?tree():m=='map'?map():m=='track'?track():wire()}
 // スマホ幅では中央を常に前面に置き、一覧と詳細は左右から重ねて開く。広い画面では3つとも見えているので効かない
+if(!$('#gl'))$('#rl').insertAdjacentHTML('beforebegin','<div id="gl" popover role="dialog" aria-labelledby="glt"><header><h2 id="glt"></h2><button id="glx">閉じる</button></header><p id="glb"></p></div>');
 const phone=matchMedia('(max-width:640px)');
+$('#body').addEventListener('scroll',()=>$('#gl').hidePopover(),{passive:true});addEventListener('resize',()=>$('#gl').hidePopover());
 function view(v){
   const m=$('main'),old=m.dataset.view;m.dataset.view=v;$('#mid').inert=phone.matches&&v!='mid';
   $$('.pane').forEach(b=>b.setAttribute('aria-expanded',b.dataset.v==v));
@@ -537,9 +563,11 @@ document.addEventListener('click',e=>{
   else if(b.id=='rvb'){rvOn=!rvOn;info();$('#rvb').focus()}
   else if(s.tab){const o=!b.closest('#tabs'),f=document.activeElement?.closest?.('#tabs');tab=s.tab;rvOn=false;info();save();if(o)view('info');else if(f)$('#tabs [aria-selected=true]').focus()}
   else if('rk'in s){rank=s.rk;info();if(!$('#track').hidden)track()}
+  else if('srcn'in s){const y=$('#body').scrollTop;srcN+=40;info();$('#body').scrollTop=y}
+  else if(s.term)term(b);else if(b.id=='glx')$('#gl').hidePopover();
   else if(s.mon)openMap(ctxMon(+s.mon));
   else if(s.gather)openMap(ctxGather(s.gather));
-  else if(s.place){const h=b.closest('table')?.previousElementSibling?.querySelector?.('[data-go]')?.dataset.go||cur.id;openMap(SRC[h]?.l&&s.area?ctxGather(h):null,s.place,s.area)}
+  else if(s.place){const h=b.closest('[data-mat]')?.dataset.mat||cur.id;openMap(SRC[h]?.l&&(s.area||'gather'in s)?ctxGather(h):null,s.place,s.area)}
   else if(s.field){mp.f=+s.field;mp.area=0;mp.fl='';map()}
   else if('fl'in s){mp.fl=s.fl;map()}
   else if(s.hex){mp.area=+s.hex;map()}
@@ -574,14 +602,14 @@ document.addEventListener('keydown',e=>{
     if((e.key=='ArrowRight'||e.key=='ArrowLeft')&&a.matches('.kc')){e.preventDefault();const k=a.dataset.kind[1];e.key=='ArrowRight'?KO.add(k):KO.delete(k);return kindTree()}
   }
   if(e.target.closest?.('#tabs')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const i=TABS.findIndex(t=>t[0]==tab);rvOn=false;tab=TABS[(i+(e.key=='ArrowRight'?1:4))%5][0];info();save();$('#tabs [aria-selected=true]').focus()}
-  if(e.key=='Escape'){if(phone.matches&&!$('#src').open&&!$('#rl').open&&!$('#lk').open&&$('main').dataset.view!='mid')view('mid')}if(e.target.closest?.('#rows')&&(e.key=='ArrowDown'||e.key=='ArrowUp')){e.preventDefault();const i=rowOf(cur)+(e.key=='ArrowDown'?1:-1),d=shown[i];if(d){go(d.id);const b=$('#rows');if(i*52<b.scrollTop)b.scrollTop=i*52;if((i+1)*52>b.scrollTop+b.clientHeight)b.scrollTop=(i+1)*52-b.clientHeight;$('#rows').focus()}}});
+  if(e.key=='Escape'){if(phone.matches&&!$('#gl').matches(':popover-open')&&!$('#src').open&&!$('#rl').open&&!$('#lk').open&&$('main').dataset.view!='mid')view('mid')}if(e.target.closest?.('#rows')&&(e.key=='ArrowDown'||e.key=='ArrowUp')){e.preventDefault();const i=rowOf(cur)+(e.key=='ArrowDown'?1:-1),d=shown[i];if(d){go(d.id);const b=$('#rows');if(i*52<b.scrollTop)b.scrollTop=i*52;if((i+1)*52>b.scrollTop+b.clientHeight)b.scrollTop=(i+1)*52-b.clientHeight;$('#rows').focus()}}});
 $('#rows').addEventListener('scroll',rows,{passive:true});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1),{id,o}=unlink(h);if(h&&gameOf(h)!=GAME)load(gameOf(h),h);else if(I[id]){if(id!=cur?.id)go(id);if(o)applyLink(o)}});
 const sizeWatch=new ResizeObserver(()=>{if(cur){crumb();wire();rows();if(!$('#tree').hidden)tree()}});sizeWatch.observe($('#mid'));sizeWatch.observe($('#rows'));
 
 /* 作品の読み込みと切り替え。一度読んだデータは残しておく */
 const BOX={},F0=JSON.stringify(F);let want='';
-const fetchGame=g=>BOX[g]??=Promise.all(['items','sources','skills','monsters','quests','fields','en','reviews'].map(async f=>{const r=await fetch(GAMES[g].dir+f+'.json');if(!r.ok)throw Error(f+' '+r.status);return r.json()})).catch(e=>{delete BOX[g];throw e});
+const fetchGame=g=>BOX[g]??=Promise.all(['items','sources','skills','monsters','quests','fields','en','reviews'].map(async f=>{const r=await fetch(GAMES[g].dir+f+'.json'+VER);if(!r.ok)throw Error(f+' '+r.status);return r.json()})).catch(e=>{delete BOX[g];throw e});
 const REPO='<a class="rp" href="https://github.com/takevox/monhun-sozaicho" target="_blank" rel="noopener">GitHubのリポジトリを開く</a>';
 const LSEG='<div class="seg" role="group" aria-label="名前の表記"><button data-lang="ja">日本語</button><button data-lang="en">English</button></div>';
 /* 幅360px未満では、左右のボタンをそれぞれ1つのメニューにまとめる。中身は、隠れている元のボタンをそのまま押す */
